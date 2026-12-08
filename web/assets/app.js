@@ -25,6 +25,11 @@
 
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  // display language for code names and notes: 'both' (Thai with English under it), 'th' or 'en'
+  var LANG = lsGet('icd.lang', 'both');
+  if (['both', 'th', 'en'].indexOf(LANG) === -1) LANG = 'both';
+  function nm(o) { return (LANG === 'en' ? (o.en || o.th) : (o.th || o.en)) || ''; }
+  function sub(o) { return LANG === 'both' && o.th && o.en ? o.en : ''; }
   var favs = lsGet('icd.favs', []);
   var hist = lsGet('icd.hist', []);
 
@@ -239,10 +244,10 @@
   function resRow(x, sys, toks, opts) {
     opts = opts || {};
     var cur = S.sys === sys && S.sel[sys] === x.c;
-    var main = x.th || x.en;
+    var main = nm(x), main2 = sub(x);
     return '<li><button type="button" class="res" data-act="sel" data-sys="' + sys + '" data-code="' + esc(x.c) + '" aria-current="' + cur + '">' +
       '<span class="code"' + (opts.sysColor ? ' style="color: var(--' + (sys === 'icd9' ? 'px' : 'dx') + ')"' : '') + '>' + esc(x.c) + esc(x.da || '') + '</span>' +
-      '<span class="txt"><span class="th">' + hl(main, toks) + '</span>' + (x.th ? '<span class="en">' + hl(x.en, toks) + '</span>' : '') +
+      '<span class="txt"><span class="th"' + (LANG === 'en' ? ' lang="en"' : '') + '>' + hl(main, toks) + '</span>' + (main2 ? '<span class="en">' + hl(main2, toks) + '</span>' : '') +
       (opts.sysColor ? '<span class="en">' + SYS[sys].name + '</span>' : '') + '</span>' + codeTags(x, sys) + '</button></li>';
   }
 
@@ -652,16 +657,16 @@
     var h = '<div class="box">';
     (d.chapters || []).forEach(function (ch) {
       var open = !!S.openCh[S.sys + ch.id];
-      var title = ch.th || ch.en;
+      var title = nm(ch);
       h += '<button type="button" class="tr-ch" data-act="tch" data-id="' + esc(ch.id) + '" aria-expanded="' + open + '">' + ICON.chev + '<span>' + (S.sys === 'icd10' ? 'บทที่ ' : 'บท ') + esc(ch.id) + ' · ' + esc(title) + ' <span style="font-weight: 400; color: var(--muted)">(' + esc(ch.range) + ')</span></span><span class="n">' + (counts[ch.id] || 0).toLocaleString('th-TH') + '</span></button>';
       if (!open) return;
       (d.blocks || []).filter(function (b) { return b.ch === ch.id; }).forEach(function (b) {
         var bo = !!S.openBl[S.sys + b.id];
         var list = d.byBlock[b.id] || [];
-        h += '<button type="button" class="tr-bl" data-act="tbl" data-id="' + esc(b.id) + '" aria-expanded="' + bo + '">' + ICON.chev + '<span>' + esc(b.range) + ' · ' + esc(b.th || b.en) + '</span><span class="n">' + list.length + '</span></button>';
+        h += '<button type="button" class="tr-bl" data-act="tbl" data-id="' + esc(b.id) + '" aria-expanded="' + bo + '">' + ICON.chev + '<span>' + esc(b.range) + ' · ' + esc(nm(b)) + '</span><span class="n">' + list.length + '</span></button>';
         if (!bo) return;
         list.forEach(function (x) {
-          h += '<button type="button" class="tr-code" style="padding-left: ' + (64 + x.depth * 22) + 'px" data-act="sel" data-sys="' + S.sys + '" data-code="' + esc(x.c) + '" aria-current="' + (S.sel[S.sys] === x.c) + '"><span class="code">' + esc(x.c) + '</span><span>' + esc(x.th || x.en) + '</span></button>';
+          h += '<button type="button" class="tr-code" style="padding-left: ' + (64 + x.depth * 22) + 'px" data-act="sel" data-sys="' + S.sys + '" data-code="' + esc(x.c) + '" aria-current="' + (S.sel[S.sys] === x.c) + '"><span class="code">' + esc(x.c) + '</span><span>' + esc(nm(x)) + '</span></button>';
         });
       });
     });
@@ -723,7 +728,10 @@
       g.forEach(function (o) {
         if (o.src) h += '<div class="src">' + esc(o.src) + '</div>';
         if (o.n.ov) h += '<div class="src"><span class="tag tag-ov">เพิ่มโดยผู้ดูแลระบบ</span></div>';
-        if (o.n.th && o.n.th.length) { h += noteBlock('th', o.n.th, sys) + noteBlock('en', o.n.en, sys); }
+        var hasTh = o.n.th && o.n.th.length, hasEn = o.n.en && o.n.en.length;
+        if (LANG === 'en' && hasEn) h += noteBlock('en', o.n.en, sys);
+        else if (LANG === 'th' && hasTh) h += noteBlock('th', o.n.th, sys);
+        else if (hasTh) h += noteBlock('th', o.n.th, sys) + noteBlock('en', o.n.en, sys);
         else h += noteBlock('th', o.n.en, sys);
       });
       h += '</div>';
@@ -846,7 +854,7 @@
     if (x.drg === 'drg') h += '<span class="badge b-drg">Non-OR · มีผลต่อ ThaiDRG</span>';
     h += '</div>';
     h += '<div class="big" id="bigCode">' + esc(x.c) + esc(x.da || '') + '</div>';
-    h += '<h2 class="dtitle">' + esc(x.th || x.en) + '</h2>' + (x.th ? '<p class="dsub" lang="en">' + esc(x.en) + '</p>' : '');
+    h += '<h2 class="dtitle"' + (LANG === 'en' ? ' lang="en"' : '') + '>' + esc(nm(x)) + '</h2>' + (sub(x) ? '<p class="dsub" lang="en">' + esc(sub(x)) + '</p>' : '');
     var fav = isFav(sys, x.c);
     h += '<div class="actions">' +
       '<button type="button" class="btn primary" data-act="copy" data-text="' + esc(x.c) + '">' + ICON.copy + 'คัดลอกรหัส</button>' +
@@ -869,14 +877,14 @@
     }
 
     h += '<section class="sec"><h3>ลำดับชั้นในบัญชีจำแนก</h3><ol class="path">';
-    if (ch) h += '<li><span>บท</span><span>' + esc(ch.id) + ' · ' + esc(ch.th || ch.en) + ' (' + esc(ch.range) + ')' + (ch.th ? '<span class="en" lang="en">' + esc(ch.en) + '</span>' : '') + '</span></li>';
-    if (blk) h += '<li><span>กลุ่ม</span><span>' + esc(blk.range) + ' · ' + esc(blk.th || blk.en) + (blk.th ? '<span class="en" lang="en">' + esc(blk.en) + '</span>' : '') + '</span></li>';
-    anc.forEach(function (a) { h += '<li><span>รหัส</span><span><button type="button" class="link code" data-act="sel" data-sys="' + sys + '" data-code="' + esc(a.c) + '">' + esc(a.c) + '</button> ' + esc(a.th || a.en) + '</span></li>'; });
+    if (ch) h += '<li><span>บท</span><span>' + esc(ch.id) + ' · ' + esc(nm(ch)) + ' (' + esc(ch.range) + ')' + (sub(ch) ? '<span class="en" lang="en">' + esc(sub(ch)) + '</span>' : '') + '</span></li>';
+    if (blk) h += '<li><span>กลุ่ม</span><span>' + esc(blk.range) + ' · ' + esc(nm(blk)) + (sub(blk) ? '<span class="en" lang="en">' + esc(sub(blk)) + '</span>' : '') + '</span></li>';
+    anc.forEach(function (a) { h += '<li><span>รหัส</span><span><button type="button" class="link code" data-act="sel" data-sys="' + sys + '" data-code="' + esc(a.c) + '">' + esc(a.c) + '</button> ' + esc(nm(a)) + '</span></li>'; });
     h += '</ol></section>';
 
     var kids = d.kids[x.c] || [];
     if (kids.length) {
-      h += '<section class="sec"><h3>รหัสย่อย (' + kids.length + ')</h3><div class="minis">' + kids.slice(0, 40).map(function (k) { return '<button type="button" class="mini" data-act="sel" data-sys="' + sys + '" data-code="' + esc(k.c) + '"><span class="code">' + esc(k.c) + '</span>' + esc(k.th || k.en) + '</button>'; }).join('') + (kids.length > 40 ? '<span class="hint">และอีก ' + (kids.length - 40) + ' รหัส</span>' : '') + '</div></section>';
+      h += '<section class="sec"><h3>รหัสย่อย (' + kids.length + ')</h3><div class="minis">' + kids.slice(0, 40).map(function (k) { return '<button type="button" class="mini" data-act="sel" data-sys="' + sys + '" data-code="' + esc(k.c) + '"><span class="code">' + esc(k.c) + '</span>' + esc(nm(k)) + '</button>'; }).join('') + (kids.length > 40 ? '<span class="hint">และอีก ' + (kids.length - 40) + ' รหัส</span>' : '') + '</div></section>';
     }
 
     var notes = [];
@@ -931,7 +939,7 @@
     if (gs.length) h += '<section class="sec"><div class="sec-head"><h3>แนวทางที่เกี่ยวข้อง</h3><button type="button" class="link" data-act="view" data-view="guide">ดูแนวทางทั้งหมด</button></div><div class="guides">' + gs.map(function (g) { return '<div class="guide"><b>' + esc(g.t) + '</b><p>' + esc(g.d) + '</p></div>'; }).join('') + '</div></section>';
 
     var sib = (x.p ? (d.kids[x.p] || []) : (d.byBlock[x.b] || []).filter(function (y) { return !y.p; })).filter(function (y) { return y.c !== x.c; }).slice(0, 10);
-    if (sib.length) h += '<section class="sec"><h3>รหัสข้างเคียง</h3><div class="minis">' + sib.map(function (y) { return '<button type="button" class="mini" data-act="sel" data-sys="' + sys + '" data-code="' + esc(y.c) + '"><span class="code">' + esc(y.c) + '</span>' + esc(y.th || y.en) + '</button>'; }).join('') + '</div></section>';
+    if (sib.length) h += '<section class="sec"><h3>รหัสข้างเคียง</h3><div class="minis">' + sib.map(function (y) { return '<button type="button" class="mini" data-act="sel" data-sys="' + sys + '" data-code="' + esc(y.c) + '"><span class="code">' + esc(y.c) + '</span>' + esc(nm(y)) + '</button>'; }).join('') + '</div></section>';
     if (d.ocr) h += '<p class="ocr-note">ข้อมูล ICD-9-CM แปลงจากเอกสารสแกนด้วย OCR และตรวจความครบถ้วนเทียบกับดัชนีหัตถการแล้ว ควรตรวจทานกับเล่มต้นฉบับเมื่อพบข้อความผิดปกติ</p>';
     h += '</article>';
     el.innerHTML = h;
@@ -970,7 +978,7 @@
   function codeBtn(sys, code, label) {
     var d = DB[sys];
     if (!code || !d || !d.byCode[code]) return '<span class="gcd0">' + esc(label || code) + '</span>';
-    return '<button type="button" class="gcd" data-act="gpeek" data-sys="' + sys + '" data-code="' + esc(code) + '" title="' + esc(d.byCode[code].th || d.byCode[code].en || '') + '">' + esc(label || code) + '</button>';
+    return '<button type="button" class="gcd" data-act="gpeek" data-sys="' + sys + '" data-code="' + esc(code) + '" title="' + esc(nm(d.byCode[code])) + '">' + esc(label || code) + '</button>';
   }
   function segHtml(list, sys) {
     return (list || []).map(function (g) {
@@ -1180,7 +1188,7 @@
     if (!GS.peek) return '';
     var d = DB[GS.peek.sys], x = d && d.byCode[GS.peek.c];
     if (!x) return '';
-    return '<div class="gcard2 gpeek" role="status"><h3>รหัสที่เลือก</h3><div class="gpeek-c">' + esc(x.c) + '</div><p>' + esc(x.th || '') + '</p><p class="en">' + esc(x.en || '') + '</p>' +
+    return '<div class="gcard2 gpeek" role="status"><h3>รหัสที่เลือก</h3><div class="gpeek-c">' + esc(x.c) + '</div><p>' + esc(nm(x)) + '</p>' + (sub(x) ? '<p class="en">' + esc(sub(x)) + '</p>' : '') +
       '<div class="gpeek-a"><button type="button" class="btn primary" data-act="sel" data-sys="' + GS.peek.sys + '" data-code="' + esc(x.c) + '">เปิดหน้ารหัส</button><button type="button" class="btn ghost" data-act="gpeekx">ปิด</button></div></div>';
   }
 
@@ -1233,6 +1241,7 @@
     var v = S.view;
     Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function (b) { b.setAttribute('aria-current', b.getAttribute('data-view') === v ? 'page' : 'false'); });
     Array.prototype.forEach.call(document.querySelectorAll('#sysSeg button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-sys') === S.sys)); });
+    Array.prototype.forEach.call(document.querySelectorAll('#langSw button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === LANG)); });
     Array.prototype.forEach.call(document.querySelectorAll('#modeSeg button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === S.imode)); });
     $('tools').hidden = v === 'guide' || v === 'favorites' || v === 'admin';
     $('viewTitle').hidden = v !== 'search' && v !== 'favorites';
@@ -1393,6 +1402,10 @@
     if (!b) return;
     var act = b.getAttribute('data-act');
     if (gAct(act, b)) { ev.preventDefault(); return; }
+    if (act === 'lang') {
+      LANG = b.getAttribute('data-lang'); lsSet('icd.lang', LANG);
+      renderAll(); return;
+    }
     if (act === 'view') {
       ev.preventDefault();
       S.view = b.getAttribute('data-view'); S.pane = 'list';
