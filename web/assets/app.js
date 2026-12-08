@@ -2,7 +2,7 @@
   'use strict';
 
   var SYS = {
-    icd10: { name: 'ICD-10', long: 'ICD-10 (WHO 2016) · การวินิจฉัยโรค', label: 'ค้นหาโรคหรือรหัสวินิจฉัย', ph: 'พิมพ์รหัส ชื่อโรค หรือคำย่อ เช่น E11, เบาหวาน, DM, CKD', chips: ['เบาหวาน', 'DM', 'HT', 'CKD', 'ไข้เลือดออก', 'J18', 'sepsis'], idx: 'ดัชนีโรค ICD-10 (WHO 2016)', tag: 't10', rx: /\b([A-Z]\d\d(?:\.\d{1,3})?)([†*]?)/g },
+    icd10: { name: 'ICD-10', long: 'ICD-10 (WHO 2016 + TM 2016) · การวินิจฉัยโรค', label: 'ค้นหาโรคหรือรหัสวินิจฉัย', ph: 'พิมพ์รหัส ชื่อโรค หรือคำย่อ เช่น E11, เบาหวาน, DM, CKD', chips: ['เบาหวาน', 'DM', 'HT', 'CKD', 'ไข้เลือดออก', 'J18', 'sepsis'], idx: 'ดัชนีโรค ICD-10 (WHO 2016)', tag: 't10', rx: /\b([A-Z]\d\d(?:\.\d{1,3})?)([†*]?)/g },
     icd9: { name: 'ICD-9-CM', long: 'ICD-9-CM · หัตถการ', label: 'ค้นหาหัตถการหรือรหัสหัตถการ', ph: 'พิมพ์รหัส ชื่อหัตถการ หรือคำย่อ เช่น 47.0, appendectomy, ORIF, C/S', chips: ['appendectomy', 'C/S', 'ORIF', 'ETT', 'PRC', '99.04'], idx: 'ดัชนีหัตถการ ICD-9-CM', tag: 't9', rx: /\b(\d\d\.\d{1,2})\b/g }
   };
   var NOTE_ORDER = ['see', 'inclusion', 'includes', 'excludes', 'code_first', 'use_additional', 'code_also', 'omit', 'note'];
@@ -235,7 +235,7 @@
     if (x.who_del) t += '<span class="tag tag-bad">ไม่มีใน WHO</span>';
     else if (x.bad) t += '<span class="tag tag-bad">งดใช้</span>';
     else if (!x.leaf) t += '<span class="tag tag-cat">ยังไม่ครบหลัก</span>';
-    if (x.tm && !x.who && !x.who_del) t += '<span class="tag tag-tm">TM</span>';
+    if ((x.tm || x.tm16) && !x.who && !x.who_del) t += '<span class="tag tag-tm" title="' + (x.opt ? 'หลักที่ 5 แบบเลือกใช้ของ WHO ที่ ICD-10-TM 2016 ใช้' : 'รหัสของ ICD-10-TM 2016') + '">TM</span>';
     if (x.ov === 'add') t += '<span class="tag tag-ov">เพิ่มโดยผู้ดูแล</span>';
     if (x.drg === 'or') t += '<span class="tag tag-or">OR</span>';
     if (x.drg === 'drg') t += '<span class="tag tag-drg">ThaiDRG</span>';
@@ -295,7 +295,7 @@
       var mc = S.sys === 'icd10' && /^([A-Za-z]\d\d)\.?(\d{1,2})$/.exec(S.q.trim()), near = '';
       if (mc) { var cq = mc[1].toUpperCase() + '.' + mc[2]; while (cq.length > 3 && !d.byCode[cq]) cq = cq.slice(0, -1).replace(/\.$/, ''); if (d.byCode[cq]) near = cq; }
       return h + '<div class="empty"><b>ไม่พบรหัสที่ตรงกับ “' + esc(S.q) + '”</b><p>' + (S.sys === 'icd9' ? 'ลองใช้คำที่สั้นลง ใช้คำภาษาอังกฤษ หรือพิมพ์รหัสบางส่วน (เช่น 47.0)' : 'ลองใช้คำที่สั้นลง พิมพ์รหัสบางส่วน (เช่น E11) หรือเปิดดัชนีเพื่อไล่หาจากคำนำ') + '</p>' +
-        (near ? '<p>เว็บนี้ใช้ ICD-10 WHO 2016 รหัสนี้ไม่มีใน WHO (อาจเป็นรหัสของ ICD-10-TM) รหัสใกล้เคียงคือ <button type="button" class="cref" data-act="sel" data-sys="icd10" data-code="' + esc(near) + '">' + esc(near) + '</button> ' + esc(d.byCode[near].th || d.byCode[near].en) + '</p>' : '') +
+        (near ? '<p>รหัสนี้ไม่มีทั้งใน ICD-10 WHO 2016 และรายการ ICD-10-TM 2016 ของเว็บนี้ (อาจเป็นรหัสของ ICD-10-TM ฉบับเก่า) รหัสใกล้เคียงคือ <button type="button" class="cref" data-act="sel" data-sys="icd10" data-code="' + esc(near) + '">' + esc(near) + '</button> ' + esc(d.byCode[near].th || d.byCode[near].en) + '</p>' : '') +
         (on ? '<button type="button" class="btn" data-act="sys" data-sys="' + other + '">พบ ' + on + ' รหัสใน ' + SYS[other].name + '</button>' : '') +
         (fbReady() ? '<p class="fb-inline">ไม่มีในเว็บ? ' + (/^[A-Za-z][A-Za-z0-9\/&.+-]{0,7}$/.test(S.q.trim()) ? fbBtn('เสนอเพิ่มคำย่อ “' + S.q.trim() + '”', { k: 'abbr', abbr: S.q.trim() }, 'link') : fbBtn('เสนอเพิ่มรหัสหรือคำค้นนี้', { k: 'code', q: S.q.trim() }, 'link')) + '</p>' : '') + '</div>';
     }
@@ -847,7 +847,8 @@
     else h += '<span class="badge b-warn">' + ICON.warn + 'ยังไม่ครบหลัก · เลือกรหัสย่อย</span>';
     if (x.ov === 'add') h += '<span class="badge b-ov">เพิ่มโดยผู้ดูแลระบบ</span>';
     else if (x.ov === 'edit') h += '<span class="badge b-ov">ปรับปรุงโดยผู้ดูแลระบบ</span>';
-    if (sys === 'icd10' && x.tm && !x.who && !x.who_del) h += '<span class="badge b-info">รหัสเพิ่มเติมของ ICD-10-TM (ไม่มีใน WHO)</span>';
+    if (sys === 'icd10' && x.tm16) h += '<span class="badge b-info">' + (x.who_del ? 'ยังใช้ใน ICD-10-TM 2016' : x.opt ? 'ICD-10-TM 2016 · หลักที่ 5 แบบเลือกใช้ของ WHO' : 'ICD-10-TM 2016 (ไม่มีใน WHO 2016)') + '</span>';
+    else if (sys === 'icd10' && x.tm && !x.who && !x.who_del) h += '<span class="badge b-info">รหัสเพิ่มเติมของ ICD-10-TM (ไม่มีใน WHO)</span>';
     if (x.da === '†') h += '<span class="badge b-warn">† รหัสสาเหตุ ต้องคู่กับรหัส *</span>';
     if (x.da === '*') h += '<span class="badge b-warn">* รหัสอาการแสดง ต้องคู่กับรหัส †</span>';
     if (x.drg === 'or') h += '<span class="badge b-or">OR procedure</span>';
@@ -862,13 +863,14 @@
       '<button type="button" class="btn icon" data-act="fav" aria-pressed="' + fav + '" aria-label="' + (fav ? 'เอาออกจากรายการโปรด' : 'เพิ่มในรายการโปรด') + '" title="' + (fav ? 'เอาออกจากรายการโปรด' : 'เพิ่มในรายการโปรด') + '">' + ICON.star + '</button>' +
       fbBtn('เสนอแก้ไขรหัสนี้', { k: 'edit', sys: sys, code: x.c }) + '</div>';
     if (x.who_del) {
-      h += '<div class="whobox"><b>รหัสนี้อยู่ใน ICD-10-TM 2009 แต่ไม่มีใน ICD-10 WHO ฉบับ 2016</b>' +
+      h += '<div class="whobox"><b>รหัสนี้อยู่ใน ICD-10-TM ' + (x.tm16 ? '(ยังใช้ในฉบับ 2016 และ Thai DRG)' : '2009') + ' แต่ไม่มีใน ICD-10 WHO ฉบับ 2016</b>' +
         (x.rep && x.rep.length ? '<p>ใช้รหัสนี้แทน: ' + x.rep.map(function (c) { var y = d.byCode[c]; return '<button type="button" class="cref" data-act="sel" data-sys="' + sys + '" data-code="' + esc(c) + '">' + esc(c) + '</button>' + (y ? ' ' + esc(y.th || y.en) : ''); }).join(' · ') + '</p>'
           : '<p>WHO จัดหมวดนี้ใหม่ ให้ดูรหัสในหมวด ' + esc(x.c.slice(0, 3)) + ' หรือค้นจากดัชนี</p>') + '</div>';
     }
     if (x.tm_old) h += '<p class="ocr-note">ใน ICD-10-TM 2009 รหัสนี้ชื่อ “' + esc(x.tm_old.th || x.tm_old.en) + '” (' + esc(x.tm_old.en) + ') ความหมายใน WHO 2016 ต่างออกไป</p>';
     if (x.tm_bad) h += '<p class="ocr-note">ICD-10-TM 2009 กำหนดให้งดใช้รหัสนี้ (@) แต่ WHO 2016 ยังใช้ได้</p>';
-    if (x.thx) h += '<p class="ocr-note">' + (sys === 'icd9' ? 'ชื่อภาษาไทยนี้แปลสำหรับเว็บนี้ ไม่ใช่คำแปลทางการของ ICD-9-CM (ใช้คลังศัพท์การแพทย์ไทย-อังกฤษเป็นแนว) ให้ยึดชื่อภาษาอังกฤษเมื่อลงรหัส' : 'ชื่อภาษาไทยนี้แปลเพิ่มสำหรับเว็บนี้ ไม่ได้มาจากเล่ม ICD-10-TM') + '</p>';
+    if (x.tm16 && x.thx) h += '<p class="ocr-note">ชื่อรหัสนี้เว็บนี้เรียบเรียงเอง' + (x.cmp ? ' (ชื่อรหัสแม่ต่อด้วยความหมายของหลักสุดท้าย)' : ' และแปลเป็นภาษาไทยเอง') + ' ไม่ได้คัดลอกจากเล่ม ICD-10-TM 2016 รายการรหัสอ้างอิงตารางรหัสโรคหลักของ Thai DRG ควรตรวจกับเล่มก่อนใช้งานจริง</p>';
+    else if (x.thx) h += '<p class="ocr-note">' + (sys === 'icd9' ? 'ชื่อภาษาไทยนี้แปลสำหรับเว็บนี้ ไม่ใช่คำแปลทางการของ ICD-9-CM (ใช้คลังศัพท์การแพทย์ไทย-อังกฤษเป็นแนว) ให้ยึดชื่อภาษาอังกฤษเมื่อลงรหัส' : 'ชื่อภาษาไทยนี้แปลเพิ่มสำหรับเว็บนี้ ไม่ได้มาจากเล่ม ICD-10-TM') + '</p>';
     if (x.gen) h += '<p class="ocr-note">รหัสนี้สร้างจากรายการแบ่งย่อยหลักที่ 4 ที่พิมพ์ไว้ครั้งเดียวต้นกลุ่มในเล่ม</p>';
     if (sys === 'icd10' && /^V[0-8]/.test(x.c)) h += '<p class="ocr-note"><button type="button" class="link" data-act="opentable" data-t="transport">เปิดตารางอุบัติเหตุการขนส่งทางบก</button> เพื่อเลือกรหัสตามผู้บาดเจ็บและคู่กรณี</p>';
     if (x.place && DB.icd10.place) {

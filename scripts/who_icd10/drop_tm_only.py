@@ -4,6 +4,8 @@ Removed:  TM extensions (flag tm, e.g. H36.00, J45.2) and TM 2009 codes WHO 2016
 Kept:     every WHO code, and 4th characters generated from WHO subdivision lists (flag gen) because WHO defines them
           once per block instead of under each category.
 
+ICD-10-TM 2016 codes (many of the removed ones among them) are added back afterwards by add_tm2016.py.
+
 Used by build_merged.py, and runnable on the published data:
     python3 scripts/who_icd10/drop_tm_only.py web/data/icd10/codes.json
 """

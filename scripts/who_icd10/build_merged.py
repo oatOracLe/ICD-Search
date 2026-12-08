@@ -11,6 +11,7 @@ import json, re, difflib, copy
 from th_new import TH, EN_FIX
 from thfix import fix_all, fix
 from drop_tm_only import drop_tm_only
+from add_tm2016 import add_tm2016
 
 T = json.load(open('/home/claude/who/icd10_tm_backup.json', encoding='utf8'))
 W = json.load(open('/home/claude/who/who_tab.json', encoding='utf8'))
@@ -280,6 +281,7 @@ out['label'] = 'ICD-10'
 out['source'] = ('ICD-10 WHO ฉบับ 2016 (Volume 1, เอกสาร S0052 รวมรหัสที่ WHO ปรับปรุงภายหลัง) เป็นหลัก '
                  'ชื่อภาษาไทยและหมายเหตุสองภาษาจาก ICD-10-TM 2009 รหัสที่ TM เพิ่มเอง (#) ยังเก็บไว้และติดป้าย TM')
 removed_tm = drop_tm_only(out)          # เก็บเฉพาะรหัส WHO 2016 (ตัดรหัสที่มีเฉพาะใน TM 2009)
+added_tm16 = add_tm2016(out)            # เพิ่มรหัส ICD-10-TM 2016 ตามรายการรหัสโรคหลักของ Thai DRG (tm2016_add.json)
 codes = {x['c']: x for x in out['codes']}
 json.dump(out, open('/home/claude/icd-site/data/icd10/codes.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 
