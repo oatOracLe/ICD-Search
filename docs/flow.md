@@ -50,10 +50,14 @@ flowchart TD
   tm["ICD-10-TM 2009 PDF"]:::src --> tm1["extract_tm.py → parse_tm.py → build_icd10.py"]:::work
   who1["WHO 2016 เล่ม 1<br>บัญชีจำแนก"]:::src --> e1["extract_who.py tab → parse_who_tab.py"]:::work
   who3["WHO 2016 เล่ม 3<br>ดัชนี"]:::src --> e3["extract_who.py idx → parse_who_index.py"]:::work
-  tm1 --> merged["build_merged.py<br>รวม WHO + ชื่อไทย TM<br>(th_new.py · thfix.py)"]:::work
+  tm1 --> merged["build_merged.py<br>รวม WHO + ชื่อไทย TM · ตัด/เพิ่มรหัส TM 2016<br>(th_new.py · thfix.py)"]:::work
   e1 --> merged
   e3 --> merged
-  merged --> codes["icd10/codes.json"]:::data
+  merged --> fix["fix_thai_text.py → th_names_fix.py<br>ซ่อมสระและชื่อไทย/อังกฤษ<br>(FIX · FIX_WEB · FIX_EN)"]:::work
+  fix --> codes["icd10/codes.json<br>ไฟล์เต็ม"]:::data
+  codes --> split["split_codes.py"]:::work
+  split --> cc["icd10/codes-core.json<br>ค้น รายการผล ดัชนีตามหมวด"]:::data
+  split --> cn["icd10/codes-notes.json<br>หมายเหตุ โหลดตามหลัง"]:::data
   codes --> idx["build_who_index.py"]:::work
   e3 --> idx
   idx --> index["icd10/index/<br>icd10/keywords.json<br>icd10/tables.json"]:::data
@@ -65,7 +69,7 @@ flowchart TD
   classDef data fill:#dcfce7,stroke:#16a34a,color:#14532d
 ```
 
-ลำดับรัน: `build_merged.py` ก่อน แล้วจึง `build_who_index.py` และ `parse_morph.py` (สองตัวหลังอ่าน `codes.json`)
+ลำดับรัน: `build_merged.py` ก่อน (ท้ายสคริปต์เรียกการตัด/เพิ่มรหัส TM 2016, ซ่อมชื่อไทย และแยกไฟล์ `codes-core.json` / `codes-notes.json` ให้เอง) แล้วจึง `build_who_index.py` และ `parse_morph.py` (สองตัวหลังอ่าน `codes.json`)
 
 ---
 
@@ -221,8 +225,8 @@ flowchart TD
   test --> guard{"python3 scripts/check_data.py<br>ข้อมูลถูกต้อง และไม่มีไฟล์ที่ห้ามเผยแพร่"}:::work
   guard -- "ผ่าน" --> push["commit + push เข้า main<br>(hook pre-push ตรวจไฟล์ต้องห้ามซ้ำ)"]:::work
   guard -- "ไม่ผ่าน" --> change
-  push --> act["GitHub Actions<br>ตรวจข้อมูลอีกรอบ แล้วจึง deploy<br>(.github/workflows/pages.yml)"]:::work
-  act -- "ตรวจไม่ผ่าน: เว็บไม่เปลี่ยน" --> change
+  push --> act["GitHub Actions<br>ตรวจข้อมูลอีกรอบ และทดสอบการค้นหา (search-test)<br>แล้วจึง deploy (.github/workflows/pages.yml)"]:::work
+  act -- "ตรวจหรือทดสอบไม่ผ่าน: เว็บไม่เปลี่ยน" --> change
   act --> pages["GitHub Pages อัปเดต<br>ราว 1 นาที"]:::data
   push --> art["อัปเดต artifact หลังบ้านออนไลน์<br>ให้ตรงกับ web/"]:::work
 
@@ -231,7 +235,7 @@ flowchart TD
   classDef data fill:#dcfce7,stroke:#16a34a,color:#14532d
 ```
 
-- ถ้าแก้แค่ `scripts/` หรือ `docs/` เว็บจะไม่ deploy ใหม่ เพราะหน้าเว็บไม่เปลี่ยน แต่ `check.yml` ยังตรวจข้อมูลทุกครั้งที่ push
+- ถ้าแก้แค่ `scripts/` หรือ `docs/` เว็บจะไม่ deploy ใหม่ เพราะหน้าเว็บไม่เปลี่ยน แต่ `check.yml` ยังตรวจข้อมูลและทดสอบการค้นหาทุกครั้งที่ push
 - เปิด hook ตรวจก่อน push ครั้งเดียวต่อเครื่อง: `git config core.hooksPath scripts/hooks`
 - **ห้ามขึ้น GitHub:** ไฟล์ PDF ต้นฉบับ และเอกสารที่ใช้ภายในโรงพยาบาลเท่านั้น
 - วิธีเผยแพร่แบบอื่น (Netlify, Cloudflare Pages) ดูใน [`deploy.md`](deploy.md)

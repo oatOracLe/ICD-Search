@@ -53,7 +53,7 @@ cp -r web $ICD_SITE; mkdir -p $ICD_WORK && cp -r /home/claude/work/who /home/cla
 
 1. `extract_who.py tab` และ `extract_who.py idx` — ถอดบรรทัดจาก `who/S0052.pdf` และ `who/Index.pdf` เป็น `tab_lines.jsonl`, `idx_lines.jsonl`
 2. `parse_who_tab.py` → `who/who_tab.json`; `parse_who_index.py` → `who/who_index.json`
-3. `build_merged.py` → `data/icd10/codes.json` (ท้ายสคริปต์เรียก `drop_tm_only` และ `add_tm2016` เอง แล้วเรียก `fix_thai_text` และ `th_names_fix` ซ่อมชื่อไทย)
+3. `build_merged.py` → `data/icd10/codes.json` (ท้ายสคริปต์เรียก `drop_tm_only` และ `add_tm2016` เอง แล้วเรียก `fix_thai_text` และ `th_names_fix` ซ่อมชื่อไทยและชื่ออังกฤษ จากนั้น `split_codes` แยกเป็น `data/icd10/codes-core.json` และ `codes-notes.json`)
 4. `build_who_index.py` → `data/icd10/index/*`, `keywords.json`, `tables.json` (อ่าน `codes.json` ที่ได้จากขั้น 3)
 5. `parse_morph.py` → `data/icd10/morph.json` (ต้องมี PDF ICD-10-TM 2009)
 
@@ -61,7 +61,7 @@ cp -r web $ICD_SITE; mkdir -p $ICD_WORK && cp -r /home/claude/work/who /home/cla
 
 ชื่อไทยมาจาก TM 2009: `extract_tm.py` → `parse_tm.py` → `build_icd10.py` (ใน `scripts/tm_icd9_nhso/`) ใช้ PDF TM 2009 ผลคือ `src/tm_*.json` และ `who/icd10_tm_backup.json` ในไฟล์สำรองเป็นผลของขั้นนี้แล้ว (ไม่ต้องรันซ้ำ) หมายเหตุ: `build_icd10.py` เขียน `codes.json` แบบ TM ล้วน ซึ่ง `build_merged.py` จะเขียนทับ อย่ารันหลังขั้น 3
 
-ชื่อไทยบางรหัสใน TM 2009 หายส่วนต้น (ชื่อที่ขึ้นบรรทัดใหม่ในหนังสือถูกตัด เช่น A09.9 เหลือ "อักเสบจากสาเหตุที่ไม่ระบุรายละเอียด") หรือไปติดกับรหัสข้างเคียง `scripts/who_icd10/th_names_fix.py` เก็บตาราง `FIX` (รหัส → ชื่อที่ถอดมา, ชื่อเต็มจาก ICD-10-TM 2016 e-book) และแก้ `codes.json` แบบรันซ้ำได้ (เปลี่ยนเฉพาะรหัสที่ชื่อปัจจุบันตรงกับชื่อที่ถอดมา ถ้าไม่ตรงจะแจ้งและไม่แตะ) รอบที่สองตรวจชื่อไทยทุกรหัสที่มาจากหนังสือ (ไม่นับชื่อที่เว็บเขียนเอง `thx` และชื่อประกอบหลักที่ 5 `cmp`) เพิ่มชื่อที่เลื่อนไปหนึ่งรหัสในบล็อกเดียวกัน (I71-I72, I77), ชื่อรหัสข้างเคียงที่ติดมา (I42.8, I46-I49, I63.8), ข้อความซ้ำ (C11.1, C83.7) และคำที่ OCR ทำวรรณยุกต์หาย (ตั ง, ลิ น, ถุงนำ) ตาราง `FIX` จึงมีราว 400 รหัส รายการที่ยังยืนยันจากหนังสือไม่ได้ส่งให้ผู้ลงรหัสตรวจเอง รันเดี่ยวได้: `python3 scripts/who_icd10/th_names_fix.py web/data/icd10/codes.json` ตรวจซ้ำด้วย `check_data.py` ข้อ m (ชื่อขึ้นต้น/ลงท้ายด้วยคำเชื่อม, วงเล็บไม่ครบ, ข้อความซ้ำติดกัน, วรรณยุกต์หาย, ชื่อที่ลงท้ายด้วยชื่อเต็มของรหัสถัดไป)
+ชื่อไทยบางรหัสใน TM 2009 หายส่วนต้น (ชื่อที่ขึ้นบรรทัดใหม่ในหนังสือถูกตัด เช่น A09.9 เหลือ "อักเสบจากสาเหตุที่ไม่ระบุรายละเอียด") หรือไปติดกับรหัสข้างเคียง `scripts/who_icd10/th_names_fix.py` เก็บตาราง `FIX` (รหัส → ชื่อที่ถอดมา, ชื่อเต็มจาก ICD-10-TM 2016 e-book) และแก้ `codes.json` แบบรันซ้ำได้ (เปลี่ยนเฉพาะรหัสที่ชื่อปัจจุบันตรงกับชื่อที่ถอดมา ถ้าไม่ตรงจะแจ้งและไม่แตะ) รอบที่สองตรวจชื่อไทยทุกรหัสที่มาจากหนังสือ (ไม่นับชื่อที่เว็บเขียนเอง `thx` และชื่อประกอบหลักที่ 5 `cmp`) เพิ่มชื่อที่เลื่อนไปหนึ่งรหัสในบล็อกเดียวกัน (I71-I72, I77), ชื่อรหัสข้างเคียงที่ติดมา (I42.8, I46-I49, I63.8), ข้อความซ้ำ (C11.1, C83.7) และคำที่ OCR ทำวรรณยุกต์หาย (ตั ง, ลิ น, ถุงนำ) ตาราง `FIX` จึงมีราว 400 รหัส รายการที่ยังยืนยันจากหนังสือไม่ได้ส่งให้ผู้ลงรหัสตรวจเอง ตารางในไฟล์นี้มี 3 ชุด: `FIX` (รหัส → ชื่อไทยที่ถอดได้จากเล่มแล้วแก้), `FIX_WEB` (ชื่อไทยที่เว็บเขียนเองและติดธง thx) และ `FIX_EN` (ชื่ออังกฤษที่มีหัวบทถัดไปหรือคำอธิบายรวมติดมา) รันซ้ำแล้วไม่เปลี่ยนอะไร รันเดี่ยวได้: `python3 scripts/who_icd10/th_names_fix.py web/data/icd10/codes.json` (สคริปต์แยกไฟล์ `codes-core.json` และ `codes-notes.json` ให้เองด้วย) ตรวจซ้ำด้วย `check_data.py` ข้อ m (ชื่อขึ้นต้น/ลงท้ายด้วยคำเชื่อม, วงเล็บไม่ครบ, ข้อความซ้ำติดกัน, วรรณยุกต์หาย, ชื่อที่ลงท้ายด้วยชื่อเต็มของรหัสถัดไป)
 
 **ICD-9-CM** (สคริปต์ใน `scripts/tm_icd9_nhso/`)
 
@@ -80,7 +80,7 @@ cp -r web $ICD_SITE; mkdir -p $ICD_WORK && cp -r /home/claude/work/who /home/cla
 
 | ขั้น | ผล |
 |---|---|
-| `build_merged.py` จากไฟล์กลางในไฟล์สำรอง | `codes.json` ตรงกับที่ commit ทุกไบต์ (17,746 รหัส) |
+| `build_merged.py` จากไฟล์กลางในไฟล์สำรอง | `codes.json`, `codes-core.json` และ `codes-notes.json` ตรงกับที่ commit ทุกไบต์ (17,852 รหัส; ทดสอบ 9 ธ.ค. 2569 ในสำเนาชั่วคราว ตรวจด้วย `cmp`) |
 | `build_who_index.py` | ไฟล์ดัชนี, `keywords.json`, `tables.json` ตรงกับที่ commit ทุกไฟล์ |
 | `build_icd9.py` (+ `icd9_th.py`, `icd9_cms_fix.py`) และ `build_index9_cdc.py` | ข้อมูล ICD-9 ตรงกับที่ commit ทุกไฟล์ |
 | `extract_who.py` + `parse_who_*.py` + `build_merged.py` จาก PDF ที่แนบใหม่ | **ไม่ตรง**: ได้ 17,742 รหัส (ขาด W26.0, W26.8, W26.9, Y83) และ 126 รหัสต่างกัน (ส่วนใหญ่เป็นหมายเหตุและชื่อ en ที่ปนข้อความจากหน้าที่มีลายมือ/ข้อความไทยทับ เช่น หน้า 710–711 ของ S0052) |
@@ -91,4 +91,4 @@ cp -r web $ICD_SITE; mkdir -p $ICD_WORK && cp -r /home/claude/work/who /home/cla
 - **ICD-10-TM 2009 ขั้น `extract_tm.py`, `parse_tm.py`, `parse_morph.py`**: ต้องใช้ `-10-TM_2009_AllOK.pdf` ซึ่งยังไม่ได้แนบ (ผลลัพธ์ขั้นกลางมีในไฟล์สำรอง)
 - **ICD-9-CM ขั้น OCR และ `parse_icd9.py`**: ต้องใช้ `S0034.pdf` (สร้างภาพ `ocr9/p*.png` ใหม่ด้วย `ocr9.sh`) `parse_icd9.py` ใช้ภาพตรวจกล่องแรเงา จึงรันไม่ได้ถ้าไม่มีภาพ (ใช้ `icd9_parsed.json` ในไฟล์สำรองแทนได้)
 - **`nhso_topics.py`**: ต้องใช้ PDF สปสช. 2562
-- **สคริปต์ที่ไม่ได้แก้ในรอบนี้** (งานอื่นดูแลอยู่): `abbr.py` (ยังเขียนไป `/home/claude/icd-site/data/shared/abbr.json` และอ่าน `data/*/codes.json` จากพาธนั้น) และ `build_tm2016_add.py` (ค่าเริ่มต้น `/home/claude/supp/icd_supplement.db` ซึ่งเป็นฐานข้อมูลส่วนตัว) ต้องรอให้งานที่ดูแลไฟล์เหล่านั้นแก้พาธให้ใช้ `scripts/paths.py`; ส่วน `add_tm2016.py` และ `thfix.py` ไม่มีพาธเครื่องเดิม
+- **สคริปต์ที่ไม่ได้แก้ในรอบนี้** (งานอื่นดูแลอยู่): `build_tm2016_add.py` (ค่าเริ่มต้น `/home/claude/supp/icd_supplement.db` ซึ่งเป็นฐานข้อมูลส่วนตัว ไม่อยู่ใน repository) ต้องรอให้งานที่ดูแลไฟล์นั้นแก้พาธให้ใช้ `scripts/paths.py`; ส่วน `add_tm2016.py` และ `thfix.py` ไม่มีพาธเครื่องเดิม
