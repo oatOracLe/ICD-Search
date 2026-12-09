@@ -12,3 +12,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check data and guard against internal material
         run: python3 scripts/check_data.py
+  search-test:
+    # Search-quality regression: ranks of tests/search/queries.json must not get worse than baseline.json
+    # Playwright's browser dependencies are installed for Ubuntu 24.04; ubuntu-latest moved to 26.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Search regression test
+        run: node tests/search/run_search_test.js
