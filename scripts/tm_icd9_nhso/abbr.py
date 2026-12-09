@@ -1,6 +1,6 @@
 """Medical abbreviations used in Thai charts -> search expansions.
 
-Writes /home/claude/icd-site/data/shared/abbr.json:
+Writes web/data/shared/abbr.json of this repo (or $ICD_SITE/data/shared/abbr.json):
   {"icd10": {"dm": [meaning, ...], ...}, "icd9": {...}, "spell": [[us, uk], ...]}
   meaning = {"en": str, "th": str, "m": [alt, ...], "top": [code, ...]}
   alt: plain text  -> substring of the code's searchable text (titles + index terms)
@@ -9,12 +9,14 @@ Writes /home/claude/icd-site/data/shared/abbr.json:
   top: codes ranked first, in order (the usual choice for that abbreviation)
 Run with --check to print how many codes each meaning finds.
 """
-import json, sys
+import json, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from paths import SITE   # web/ of this repo, or $ICD_SITE
 
 # keys | English | Thai | alternatives | top codes
 D10 = [
     # ---- endocrine / metabolic
-    ('DM', 'Diabetes mellitus', 'เบาหวาน', ['diabetes mellitus', '@E10-E14'], ['E11.9', 'E14.9', 'E10.9']),
+    ('DM|เบาหวาน|โรคเบาหวาน', 'Diabetes mellitus', 'เบาหวาน', ['diabetes mellitus', '@E10-E14'], ['E11.9', 'E14.9', 'E10.9']),
     ('T2DM|NIDDM|DM2|DMT2', 'Type 2 diabetes (non-insulin-dependent)', 'เบาหวานชนิดที่ 2', ['@E11'], ['E11.9']),
     ('T1DM|IDDM|DM1|DMT1', 'Type 1 diabetes (insulin-dependent)', 'เบาหวานชนิดที่ 1', ['@E10'], ['E10.9']),
     ('GDM', 'Gestational diabetes', 'เบาหวานขณะตั้งครรภ์', ['@O24.4'], ['O24.4']),
@@ -89,7 +91,7 @@ D10 = [
     ('BPPV', 'Benign paroxysmal vertigo', 'บ้านหมุนจากตะกอนหินปูนในหูชั้นใน', ['benign paroxysmal vertigo'], ['H81.1']),
     ('DEMENTIA|AD', "Alzheimer disease / dementia", 'สมองเสื่อม', ['alzheimer', 'dementia'], ['G30.9', 'F03']),
     # ---- psychiatric
-    ('MDD', 'Major depressive disorder', 'โรคซึมเศร้า', ['depressive episode', 'recurrent depressive', '@F32', '@F33'], ['F32.9', 'F32.2']),
+    ('MDD|ซึมเศร้า|โรคซึมเศร้า', 'Major depressive disorder', 'โรคซึมเศร้า', ['depressive episode', 'recurrent depressive', '@F32', '@F33'], ['F32.9', 'F32.2']),  # + คำไทย (9 ธ.ค. 2569) เดิม F32 อยู่อันดับ 35 หลังรหัส F00-F03 หลักที่ 5 "ส่วนใหญ่เป็นอาการซึมเศร้า"
     ('GAD', 'Generalized anxiety disorder', 'โรควิตกกังวลทั่วไป', ['generalized anxiety'], ['F41.1']),
     ('BD|BPAD', 'Bipolar affective disorder', 'โรคอารมณ์สองขั้ว', ['bipolar'], ['F31.9']),
     ('OCD', 'Obsessive-compulsive disorder', 'โรคย้ำคิดย้ำทำ', ['obsessive-compulsive'], ['F42.9']),
@@ -104,7 +106,7 @@ D10 = [
     ('CAP|HAP|VAP|PNEUMO', 'Pneumonia', 'ปอดอักเสบ', ['pneumonia', '@J12-J18'], ['J18.9', 'J15.9']),
     ('COPD|COLD', 'Chronic obstructive pulmonary disease', 'โรคปอดอุดกั้นเรื้อรัง', ['chronic obstructive pulmonary', '@J44'], ['J44.9', 'J44.1']),
     ('AECOPD', 'COPD with acute exacerbation', 'ปอดอุดกั้นเรื้อรังกำเริบ', ['@J44.0', '@J44.1'], ['J44.1', 'J44.0']),
-    ('BA', 'Bronchial asthma', 'โรคหืด', ['asthma', '@J45', '@J46'], ['J45.9', 'J46']),
+    ('BA|หอบหืด|โรคหอบหืด', 'Bronchial asthma', 'โรคหืด', ['asthma', '@J45', '@J46'], ['J45.9', 'J46']),  # + คำไทย (9 ธ.ค. 2569) ชื่อไทย TM ใช้ "โรคหืด" คำว่า หอบหืด จึงหา J45 ไม่เจอ
     ('BA', 'Birth asphyxia', 'ทารกขาดออกซิเจนแรกคลอด', ['birth asphyxia', '@P21'], ['P21.9']),
     ('TB', 'Tuberculosis', 'วัณโรค', ['tuberculosis', '@A15-A19'], ['A16.2', 'A15.0']),
     ('PTB', 'Pulmonary tuberculosis', 'วัณโรคปอด', ['tuberculosis of lung', '@A15.0', '@A15.1', '@A15.2', '@A15.3', '@A16.0', '@A16.1', '@A16.2'], ['A16.2', 'A15.0']),
@@ -118,7 +120,7 @@ D10 = [
     ('HTX', 'Haemothorax', 'เลือดออกในช่องเยื่อหุ้มปอด', ['haemothorax'], ['S27.1', 'J94.2']),
     ('AR|ALLERGIC RHINITIS', 'Allergic rhinitis', 'โรคจมูกอักเสบจากภูมิแพ้', ['allergic rhinitis', '@J30'], ['J30.4']),
     # ---- renal / urology
-    ('CKD|CRF', 'Chronic kidney disease', 'โรคไตเรื้อรัง', ['@N18', 'chronic renal', 'chronic kidney'], ['N18.9', 'N18.5', 'N18.4', 'N18.3']),
+    ('CKD|CRF|ไตวายเรื้อรัง|โรคไตวายเรื้อรัง', 'Chronic kidney disease', 'โรคไตเรื้อรัง', ['@N18', 'chronic renal', 'chronic kidney'], ['N18.9', 'N18.5', 'N18.4', 'N18.3']),  # + คำไทย (9 ธ.ค. 2569) ชื่อไทย TM ใช้ "โรคไตเรื้อรัง" คำว่า ไตวายเรื้อรัง จึงไม่พบรหัส
     ('ESRD|ESKD', 'End-stage renal disease', 'โรคไตระยะสุดท้าย', ['@N18.5', 'end-stage renal'], ['N18.5']),
     ('AKI', 'Acute kidney injury', 'ไตบาดเจ็บเฉียบพลัน', ['acute renal failure', '@N17'], ['N17.9']),
     ('UTI', 'Urinary tract infection', 'การติดเชื้อในทางเดินปัสสาวะ', ['urinary tract infection', '@N39.0', '@N30', '@N10'], ['N39.0']),
@@ -135,6 +137,7 @@ D10 = [
     ('DU', 'Duodenal ulcer', 'แผลในลำไส้เล็กส่วนต้น', ['@K26'], ['K26.9']),
     ('AGE', 'Acute gastroenteritis', 'ลำไส้อักเสบเฉียบพลัน', ['gastroenteritis', '@A09'], ['A09.9', 'A09.0']),
     ('AD|ADD', 'Acute diarrhoea', 'ท้องร่วงเฉียบพลัน', ['diarrhoea'], ['A09.9', 'K52.9']),
+    ('ถ่ายเหลว|ท้องเสีย', 'Diarrhoea', 'ท้องร่วง', ['diarrhoea'], ['A09.9', 'K52.9']),  # + คำไทย (9 ธ.ค. 2569) ชื่อไทย TM ใช้ "ท้องร่วง" ถ่ายเหลว เดิมได้แต่ T86 (ปลูกถ่าย...ล้มเหลว)
     ('IBS', 'Irritable bowel syndrome', 'ลำไส้แปรปรวน', ['irritable bowel'], ['K58.9']),
     ('IBD', 'Inflammatory bowel disease', 'ลำไส้อักเสบเรื้อรัง', ['@K50', '@K51'], ['K50.9', 'K51.9']),
     ('UC', 'Ulcerative colitis', 'ลำไส้ใหญ่อักเสบเป็นแผล', ['ulcerative colitis', '@K51'], ['K51.9']),
@@ -201,7 +204,7 @@ D10 = [
     ('LBP', 'Low back pain', 'ปวดหลังส่วนล่าง', ['@M54.5'], ['M54.5']),
     ('HNP', 'Herniated disc', 'หมอนรองกระดูกเคลื่อน', ['displacement of', 'disc disorder', '@M50.2', '@M51.2', '@M51.1'], ['M51.2', 'M51.1', 'M50.2']),
     ('FX|FRACTURE', 'Fracture', 'กระดูกหัก', ['fracture'], []),
-    ('FX NECK OF FEMUR|FX NOF|HIP FX', 'Fracture of neck of femur', 'กระดูกคอสะโพกหัก', ['@S72.0', '@S72.1', '@S72.2'], ['S72.0']),
+    ('FX NECK OF FEMUR|FX NOF|HIP FX|กระดูกสะโพกหัก|สะโพกหัก|กระดูกคอสะโพกหัก', 'Fracture of neck of femur', 'กระดูกคอสะโพกหัก', ['@S72.0', '@S72.1', '@S72.2'], ['S72.0']),  # + คำไทย (9 ธ.ค. 2569) ชื่อไทย TM ใช้ "กระดูกต้นขาส่วนคอหัก" คำว่า กระดูกสะโพกหัก จึงไม่พบรหัส
     ('DISLOCATION|DLC', 'Dislocation', 'ข้อเคลื่อน', ['dislocation'], []),
     ('SJS', 'Stevens-Johnson syndrome', 'กลุ่มอาการสตีเวนส์-จอห์นสัน', ['stevens-johnson', '@L51.1'], ['L51.1']),
     ('TEN', 'Toxic epidermal necrolysis', 'ผื่นผิวหนังตายเหตุพิษ', ['toxic epidermal necrolysis', '@L51.2'], ['L51.2']),
@@ -253,7 +256,7 @@ D10 = [
     ('AMS|ALTERED CONSCIOUSNESS', 'Altered mental status', 'ระดับความรู้สึกตัวเปลี่ยนแปลง', ['@R40', 'delirium'], ['R40.0', 'R41.0']),
     ('DIZZINESS', 'Dizziness', 'เวียนศีรษะ', ['dizziness', '@R42'], ['R42']),
     ('SHOCK', 'Shock', 'ภาวะช็อก', ['shock', '@R57'], ['R57.9', 'R57.1']),
-    ('SEPSIS|SEPTICEMIA|SEPTICAEMIA', 'Sepsis', 'ภาวะติดเชื้อในกระแสเลือด', ['sepsis', 'septicaemia', '@A40', '@A41'], ['A41.9']),
+    ('SEPSIS|SEPTICEMIA|SEPTICAEMIA|ติดเชื้อในกระแสเลือด|ภาวะติดเชื้อในกระแสเลือด', 'Sepsis', 'ภาวะติดเชื้อในกระแสเลือด', ['sepsis', 'septicaemia', '@A40', '@A41'], ['A41.9']),  # + คำไทย (9 ธ.ค. 2569) เดิม A41.9 อยู่อันดับ 3 หลัง A02.1, A22.7
     ('SEPTIC SHOCK', 'Septic shock', 'ช็อกจากการติดเชื้อ', ['septic shock', '@R57.2', '@A41'], ['R57.2', 'A41.9']),
     ('OD|OVERDOSE|POISONING', 'Poisoning / overdose', 'ได้รับยาเกินขนาดหรือสารพิษ', ['poisoning', '@T36-T65'], []),
     ('DOG BITE', 'Dog bite', 'สุนัขกัด', ['@W54'], ['W54']),
@@ -578,7 +581,7 @@ D9 = [
     ('CT|CT SCAN', 'Computerized tomography', 'เอกซเรย์คอมพิวเตอร์', ['computerized axial tomography', 'computerized tomography', '@87.03', '@87.41', '@87.71', '@88.01', '@88.38'], ['87.03', '87.41', '88.01']),
     ('MRI', 'Magnetic resonance imaging', 'เอ็มอาร์ไอ', ['magnetic resonance imaging', '@88.9'], ['88.91', '88.93']),
     ('US|U/S|USG|ULTRASOUND', 'Diagnostic ultrasound', 'อัลตราซาวด์', ['diagnostic ultrasound', '@88.7'], ['88.76', '88.78']),
-    ('ECHO|TTE|TEE', 'Echocardiography', 'อัลตราซาวด์หัวใจ', ['@88.72'], ['88.72']),
+    ('ECHO|TTE|TEE|ECHOCARDIOGRAPHY', 'Echocardiography', 'อัลตราซาวด์หัวใจ', ['@88.72'], ['88.72']),
     ('EKG|ECG', 'Electrocardiogram', 'คลื่นไฟฟ้าหัวใจ', ['@89.52'], ['89.52']),
     ('EEG', 'Electroencephalogram', 'คลื่นไฟฟ้าสมอง', ['@89.14'], ['89.14']),
     ('CXR|FILM CHEST', 'Chest x-ray', 'เอกซเรย์ทรวงอก', ['@87.44', '@87.49'], ['87.44']),
@@ -701,6 +704,7 @@ D9 = [
 ]
 
 SPELL = [  # American -> British; ICD-10 is British, ICD-9-CM is American
+    ('มะเร็ง', 'เนื้องอกร้าย'),  # ไม่ใช่การสะกด แต่ชื่อไทย TM เรียก malignant neoplasm ว่า เนื้องอกร้าย (9 ธ.ค. 2569)
     ('anemi', 'anaemi'), ('ischemi', 'ischaemi'), ('hemorrh', 'haemorrh'), ('hematoma', 'haematoma'), ('hemato', 'haemato'),
     ('hemoglobin', 'haemoglobin'), ('hemophil', 'haemophil'), ('hemolyt', 'haemolyt'), ('hemothorax', 'haemothorax'),
     ('hematuria', 'haematuria'), ('hemoptysis', 'haemoptysis'), ('hemangioma', 'haemangioma'),
@@ -733,13 +737,13 @@ def build(rows):
 OUT = {'icd10': build(D10), 'icd9': build(D9), 'spell': SPELL}
 
 if __name__ == '__main__':
-    json.dump(OUT, open('/home/claude/icd-site/data/shared/abbr.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(OUT, open(os.path.join(SITE, 'data', 'shared', 'abbr.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     print('icd10 keys', len(OUT['icd10']), 'icd9 keys', len(OUT['icd9']))
     if '--check' in sys.argv:
         import re
         for sysk in ('icd10', 'icd9'):
-            d = json.load(open('/home/claude/icd-site/data/%s/codes.json' % sysk, encoding='utf8'))
-            kw = json.load(open('/home/claude/icd-site/data/%s/keywords.json' % sysk, encoding='utf8'))
+            d = json.load(open(os.path.join(SITE, 'data', sysk, 'codes.json'), encoding='utf8'))
+            kw = json.load(open(os.path.join(SITE, 'data', sysk, 'keywords.json'), encoding='utf8'))
             codes = d['codes']
             allc = {c['c'] for c in codes}
             hay = {c['c']: (c['c'] + ' ' + c['en'] + ' ' + c.get('th', '') + ' ' + kw.get(c['c'], '')).lower() for c in codes}

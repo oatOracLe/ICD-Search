@@ -122,6 +122,37 @@
     });
     return out.filter(function (v, i) { return out.indexOf(v) === i; });
   }
+  // Thai is typed without spaces, so "ส่องกล้องลำไส้ใหญ่" is one token; the browser's word segmenter splits it so that
+  // "การส่องกล้องตรวจลำไส้ใหญ่" matches too (every word must appear). It cuts unknown words into letters
+  // (เอสแอลอี → เอ|ส|แอ|ล|อี) and splits ไขมัน, เต้านม; a piece of one or two characters is found inside
+  // too many other words (ตก in แตก, ไอ in ไอออน), so it is joined to the next piece (the previous one at the end).
+  // No segmenter (older browsers): Thai is matched as one phrase, as before.
+  var THSEG = null;
+  try { if (typeof Intl !== 'undefined' && Intl.Segmenter) THSEG = new Intl.Segmenter('th', { granularity: 'word' }); } catch (e) { THSEG = null; }
+  // compounds kept as one word: มะเร็ง is also searched as TM's เนื้องอกร้าย (spell list in abbr.json), and its
+  // piece ร้าย alone is inside ไม่ร้าย, so "มะเร็งเต้านม" would find เนื้องอกไม่ร้ายของเต้านม (benign, D24)
+  var THKEEP = ['เนื้องอกร้าย'];
+  function thaiWords(t) {
+    if (!THSEG || !/[฀-๿]/.test(t)) return [];
+    var sp = [], from = -1, to = 0;
+    Array.from(THSEG.segment(t)).forEach(function (s) {
+      if (!s.isWordLike) return;
+      var a = from === -1 ? s.index : from;
+      to = s.index + s.segment.length;
+      if (to - a > 2) { sp.push([a, to]); from = -1; } else from = a;
+    });
+    if (from !== -1) { if (sp.length) sp[sp.length - 1][1] = to; else sp.push([from, to]); }
+    THKEEP.forEach(function (w) {
+      for (var at = t.indexOf(w); at !== -1; at = t.indexOf(w, at + w.length)) {
+        var end = at + w.length, inn = sp.filter(function (p) { return p[1] > at && p[0] < end; });
+        if (inn.length < 2) continue;
+        sp = sp.filter(function (p) { return inn.indexOf(p) === -1; })
+          .concat([[Math.min(at, inn[0][0]), Math.max(end, inn[inn.length - 1][1])]])
+          .sort(function (x, y) { return x[0] - y[0]; });
+      }
+    });
+    return sp.map(function (p) { return t.slice(p[0], p[1]); });
+  }
   function compileAlt(a) {
     if (a.charAt(0) !== '@') return { k: 's', v: a };
     var r = a.slice(1);
@@ -131,15 +162,19 @@
   function altHit(a, x) {
     if (a.k === 's') return x.hay.indexOf(a.v) !== -1;
     if (a.k === 'w') return a.rx.test(x.tl);
+    if (a.k === 'a') return allIn(x.hay, a.ws);
     if (a.k === 'r') { var c = x.c.slice(0, a.lo.length); return c >= a.lo && c <= a.hi; }
     return a.dot ? x.c.indexOf(a.v) === 0 : (x.c === a.v || x.c.indexOf(a.v + '.') === 0);
   }
+  function allIn(text, ws) { for (var i = 0; i < ws.length; i++) if (text.indexOf(ws[i]) === -1) return false; return true; }
   // does every query group match the code or its own title (not just index keywords)?
-  function inTitle(groups, x, title) {
+  // loose: a Thai phrase also counts when its words are in the title apart from each other
+  function inTitle(groups, x, title, loose) {
     return groups.every(function (g) {
       return g.alts.some(function (a) {
         if (a.k === 's') return title.indexOf(a.v) !== -1;
         if (a.k === 'w') return a.rx.test(title);
+        if (a.k === 'a') return !!loose && allIn(title, a.ws);
         return altHit(a, x);
       }) || (g.lit && x.lowNodot.indexOf(g.nodot) !== -1);
     });
@@ -154,7 +189,7 @@
   }
   // S.abbrPick[key] = index of the chosen meaning (unset = all meanings)
   function parseQuery(sys, q) {
-    var raw = tokensOf(q), dict = ABBR[sys] || {}, groups = [], hlToks = [], abbrs = [];
+    var raw = tokensOf(q), dict = ABBR[sys] || {}, groups = [], hlToks = [], abbrs = [], words = [];
     for (var i = 0; i < raw.length;) {
       var hit = null;
       for (var n = Math.min(3, raw.length - i); n >= 1 && !hit; n--) {
@@ -175,36 +210,53 @@
         });
         groups.push({ alts: alts, top: top, abbr: hit.key });
         abbrs.push({ key: hit.key, ms: ms, pick: pick });
+        // a Thai key (ซึมเศร้า) is marked in the titles too; a Latin one is not ("dm" would light up "admission")
+        if (/[฀-๿]/.test(hit.key)) hlToks.push(hit.key);
         i += hit.n;
       } else {
-        var t = raw[i], vs = spellVariants(t);
-        groups.push({ alts: vs.map(function (v) { return { k: 's', v: v }; }), lit: t, nodot: t.replace(/\./g, '') });
+        var t = raw[i], vs = spellVariants(t), alts = vs.map(function (v) { return { k: 's', v: v }; });
+        vs.forEach(function (v) {
+          var ws = thaiWords(v);
+          if (ws.length > 1) { alts.push({ k: 'a', v: v, ws: ws }); words = words.concat(ws); }
+        });
+        groups.push({ alts: alts, lit: t, nodot: t.replace(/\./g, '') });
         hlToks = hlToks.concat(vs);
         i++;
       }
     }
-    return { groups: groups, hlToks: hlToks, abbrs: abbrs, raw: raw };
+    return { groups: groups, hlToks: hlToks, abbrs: abbrs, raw: raw, words: words };
   }
 
+  var UNSPEC = /(, unspecified| ?ไม่ระบุรายละเอียด)$/;
   function search(d, q) {
     var P = parseQuery(d === DB.icd9 ? 'icd9' : 'icd10', q), toks = P.raw, GR = P.groups;
     if (!toks.length) return { toks: toks, list: [], total: 0, abbrs: [], empty: true };
     var qn = q.toLowerCase().replace(/[.\s]/g, '');
     var top = [];
     GR.forEach(function (g) { if (g.top) g.top.forEach(function (c) { if (top.indexOf(c) === -1) top.push(c); }); });
-    var hasAbbr = P.abbrs.length > 0;
+    var hasAbbr = P.abbrs.length > 0, qt = toks.join(' ');
     function groupHit(g, x) {
       for (var k = 0; k < g.alts.length; k++) if (altHit(g.alts[k], x)) return true;
       return !!(g.lit && x.lowNodot.indexOf(g.nodot) !== -1);
+    }
+    // the title is exactly what was typed (or its other spelling), alone or with "unspecified" after it:
+    // "pneumonia" → J18.9 Pneumonia, unspecified, the default code for a bare term
+    function exactTitle(x) {
+      var ts = [(x.th || '').toLowerCase(), (x.en || '').toLowerCase()];
+      ts = ts.concat(ts.map(function (t) { return t.replace(UNSPEC, ''); }));
+      return ts.some(function (t) { return t === qt || (GR.length === 1 && GR[0].alts.some(function (a) { return a.k === 's' && t === a.v; })); });
     }
     function score(x, groups) {
       var sc = 5, ti = top.indexOf(x.c);
       if (x.lowNodot === qn) sc = 0;
       else if (ti !== -1) sc = -10 + ti * 0.01;
       else if (x.lowNodot.indexOf(qn) === 0) sc = 1;
+      else if (!hasAbbr && exactTitle(x)) sc = 1.5;
       else if (!hasAbbr && groups[0].alts.some(function (a) { return (x.th || '').toLowerCase().indexOf(a.v) === 0 || (x.en || '').toLowerCase().indexOf(a.v) === 0; })) sc = 2;
       else if (hasAbbr && codeHit(groups, x) && inTitle(groups, x, x.tl)) sc = x.leaf ? 3 : 3.1;
       else if (inTitle(groups, x, x.tl)) sc = hasAbbr ? (x.leaf ? 3.3 : 3.4) : 3;
+      // the Thai words are in the title but not as the typed phrase: after every phrase match, shorter titles first
+      else if (P.words.length && inTitle(groups, x, x.tl, true)) sc = 3.5 + Math.min((x.th || '').length, 400) / 10000;
       else if (!hasAbbr && x.kw2 && toks.every(function (t) { return x.kw2.indexOf(t) !== -1; })) sc = 4;
       else if (hasAbbr) sc = 4.5;
       return x.bad || x.who_del ? sc + 3 : sc;
@@ -226,7 +278,10 @@
       }
     }
     out.sort(function (a, b) { return a.sc - b.sc || codeCmp(a.x.c, b.x.c); });
-    return { toks: P.hlToks, list: out.slice(0, MAX_RESULTS).map(function (o) { return o.x; }), total: out.length, abbrs: P.abbrs, any: any };
+    var list = out.slice(0, MAX_RESULTS).map(function (o) { return o.x; }), apart = {};
+    // codes found through Thai words that stand apart: highlight those words there, elsewhere only the typed phrase
+    if (P.words.length) list.forEach(function (x) { if (!inTitle(GR, x, x.tl)) apart[x.c] = 1; });
+    return { toks: P.hlToks, words: P.words, apart: apart, list: list, total: out.length, abbrs: P.abbrs, any: any };
   }
 
   // ---------- rendering helpers ----------
@@ -251,13 +306,28 @@
       (opts.sysColor ? '<span class="en">' + SYS[sys].name + '</span>' : '') + '</span>' + codeTags(x, sys) + '</button></li>';
   }
 
-  // a Latin key is an abbreviation (DM, C/S); a Thai key (ไข้เลือดออก) is a search term that also finds its English meaning
+  // a Latin key is an abbreviation (DM, C/S); a Thai key (ไข้เลือดออก) or an English word of its own meaning
+  // (SEPSIS → Sepsis, FRACTURE → Fracture) is a search term that also finds its meaning.
+  // A key written in capitals inside its meaning (HIV disease, DTP vaccine) is still an abbreviation.
+  function isTerm(a) {
+    if (/[฀-๿]/.test(a.key)) return true;
+    var k = ' ' + a.key.replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+    return a.ms.some(function (m) {
+      var en = ' ' + String(m.en || '').replace(/[^A-Za-z0-9]+/g, ' ') + ' ';
+      return en.toLowerCase().indexOf(k) !== -1 && en.indexOf(k.toUpperCase()) === -1;
+    });
+  }
   function abbrBox(abbrs) {
     if (!abbrs || !abbrs.length) return '';
     return '<div class="abbr" role="note">' + abbrs.map(function (a) {
-      var k = esc(a.key.toUpperCase()), term = /[฀-๿]/.test(a.key);
-      if (a.ms.length === 1) return '<p><b class="abbr-k">' + k + '</b> ' + (term ? 'ค้นรวมกับ ' : 'คำย่อของ ') + esc(a.ms[0].en) +
-        (a.ms[0].th && a.ms[0].th !== a.key ? ' <span class="abbr-th">' + esc(a.ms[0].th) + '</span>' : '') + '</p>';
+      var k = esc(a.key.toUpperCase()), term = isTerm(a);
+      if (a.ms.length === 1) {
+        var m0 = a.ms[0], th = m0.th && m0.th !== a.key ? m0.th : '';
+        // SEPSIS ค้นรวมกับ ภาวะติดเชื้อในกระแสเลือด: the English meaning is left out when it only repeats the key
+        var en = term && th && String(m0.en || '').toLowerCase() === a.key ? '' : m0.en;
+        return '<p><b class="abbr-k">' + k + '</b> ' + (term ? 'ค้นรวมกับ ' : 'คำย่อของ ') + esc(en) +
+          (th ? (en ? ' ' : '') + '<span class="abbr-th">' + esc(th) + '</span>' : '') + '</p>';
+      }
       var chips = '<button type="button" class="chip" data-act="abbr" data-k="' + esc(a.key) + '" data-i="" aria-pressed="' + (a.pick == null) + '">ทุกความหมาย</button>' +
         a.ms.map(function (m, i) { return '<button type="button" class="chip" data-act="abbr" data-k="' + esc(a.key) + '" data-i="' + i + '" aria-pressed="' + (a.pick === i) + '">' + esc(m.en) + ' · ' + esc(m.th) + '</button>'; }).join('');
       return '<p><b class="abbr-k">' + k + '</b> ' + (term ? 'คำนี้มี ' : 'คำย่อนี้มี ') + a.ms.length + ' ความหมาย เลือกเพื่อกรองผล</p><div class="abbr-chips">' + chips + '</div>';
@@ -299,7 +369,7 @@
         (on ? '<button type="button" class="btn" data-act="sys" data-sys="' + other + '">พบ ' + on + ' รหัสใน ' + SYS[other].name + '</button>' : '') +
         (fbReady() ? '<p class="fb-inline">ไม่มีในเว็บ? ' + (/^[A-Za-z][A-Za-z0-9\/&.+-]{0,7}$/.test(S.q.trim()) ? fbBtn('เสนอเพิ่มคำย่อ “' + S.q.trim() + '”', { k: 'abbr', abbr: S.q.trim() }, 'link') : fbBtn('เสนอเพิ่มรหัสหรือคำค้นนี้', { k: 'code', q: S.q.trim() }, 'link')) + '</p>' : '') + '</div>';
     }
-    h += '<ul class="results" id="results">' + r.list.map(function (x) { return resRow(x, S.sys, r.toks); }).join('') + '</ul>';
+    h += '<ul class="results" id="results">' + r.list.map(function (x) { return resRow(x, S.sys, r.apart[x.c] ? r.toks.concat(r.words) : r.toks); }).join('') + '</ul>';
     if (r.total > r.list.length) h += '<p class="more">แสดง ' + r.list.length + ' รายการแรก พิมพ์คำเพิ่มเพื่อให้แคบลง</p>';
     return h;
   }
