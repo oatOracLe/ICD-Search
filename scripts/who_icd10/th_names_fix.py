@@ -1,4 +1,4 @@
-"""Per-code repairs of Thai ICD-10 names that lost their beginning (or got glued to a neighbour's name).
+"""Per-code repairs of ICD-10 names (mostly Thai; FIX_EN for English) that lost their beginning (or got glued to a neighbour's name).
 
 Cause: in the ICD-10-TM 2009 extraction a Thai title that wrapped onto a second line was split, and the first line
 went missing (A09.9 "อักเสบจากสาเหตุที่ไม่ระบุรายละเอียด") or ended up on the previous/next code (A80.x, I45.x, I65-I68, I82, I87).
@@ -1267,23 +1267,85 @@ FIX = {
 }
 
 
+# Names the site writes itself (flag thx: the page says the name is not copied from the book), because the book
+# name is wrong for the English title (N41.1 Chronic prostatitis printed as acute, T92.1 and E78.4 duplicate the
+# neighbour's name, N76.3 says vagina for vulva) or its start could not be read from the e-book (I79.8).
+FIX_WEB = {
+    'N41.1': (
+        'ต่อมลูกหมากอักเสบเฉียบพลัน',
+        'ต่อมลูกหมากอักเสบเรื้อรัง'),
+    'N76.3': (
+        'ช่องคลอดอักเสบกึ่งเฉียบพลันและเรื้อรัง',
+        'อวัยวะสืบพันธุ์สตรีด้านนอกอักเสบกึ่งเฉียบพลันและเรื้อรัง'),
+    'T92.1': (
+        'ผลที่ตามมาของแผลเปิดที่แขน',
+        'ผลที่ตามมาของกระดูกหักที่แขน'),
+    'E78.4': (
+        'ภาวะไขมันในเลือดสูงเกินแบบผสม',
+        'ภาวะไขมันในเลือดสูงเกินแบบอื่น'),
+    'I79.8': (
+        'เลือดแดงย่อย และหลอดเลือดฝอยในโรคที่จำแนกไว้ที่อื่น',
+        'ความผิดปกติอื่นของหลอดเลือดแดง หลอดเลือดแดงย่อย และหลอดเลือดฝอยในโรคที่จำแนกไว้ที่อื่น'),
+}
+
+# English titles that carry text from the following line of the WHO PDF: an inclusion term (E10.6-E14.6) or the
+# heading of the next chapter (the last code of a chapter).
+FIX_EN = {
+    'B99': (
+        'Other and unspecified infectious diseases Neoplasms CHAPTER II',
+        'Other and unspecified infectious diseases'),
+    'E10.6': (
+        'Type 1 diabetes mellitus, with other specified complications Diabetic arthropathy† (M14.2*)',
+        'Type 1 diabetes mellitus, with other specified complications'),
+    'E11.6': (
+        'Type 2 diabetes mellitus, with other specified complications Diabetic arthropathy† (M14.2*)',
+        'Type 2 diabetes mellitus, with other specified complications'),
+    'E12.6': (
+        'Malnutrition-related diabetes mellitus, with other specified complications Diabetic arthropathy† (M14.2*)',
+        'Malnutrition-related diabetes mellitus, with other specified complications'),
+    'E13.6': (
+        'Other specified diabetes mellitus, with other specified complications Diabetic arthropathy† (M14.2*)',
+        'Other specified diabetes mellitus, with other specified complications'),
+    'E14.6': (
+        'Unspecified diabetes mellitus, with other specified complications Diabetic arthropathy† (M14.2*)',
+        'Unspecified diabetes mellitus, with other specified complications'),
+    'E90': (
+        'Nutritional and metabolic disorders in diseases classified elsewhere Mental and behavioural disorders (F00–F99)',
+        'Nutritional and metabolic disorders in diseases classified elsewhere'),
+    'N99.9': (
+        'Postprocedural disorder of genitourinary system, unspecified Pregnancy, childbirth and the puerperium (O00–O99)',
+        'Postprocedural disorder of genitourinary system, unspecified'),
+    'Q99.9': (
+        'Chromosomal abnormality, unspecified Symptoms, signs and abnormal clinical and laboratory findings, not elsewhere classified (R00–R99)',
+        'Chromosomal abnormality, unspecified'),
+    'Y98': (
+        'Lifestyle-related condition I fa Factors influencing health status and contact with health services (Z00–Z99)',
+        'Lifestyle-related condition'),
+    'Z99.9': (
+        'Dependence on unspecified enabling machine and device Codes for special purposes (U00–U99) This chapter contains the following blocks:',
+        'Dependence on unspecified enabling machine and device'),
+}
+
+
 def apply(codes):
-    """Apply FIX to a list of code dicts. Returns (changed, already_ok, stale) lists of codes."""
+    """Apply FIX, FIX_WEB and FIX_EN to a list of code dicts. Returns (changed, already_ok, stale) lists of codes."""
     changed, ok, stale = [], [], []
     by = {x['c']: x for x in codes}
-    for c, (old, new) in FIX.items():
-        x = by.get(c)
-        if x is None:
-            stale.append(c)
-        elif x.get('th') == new:
-            ok.append(c)
-        elif x.get('th') == old:
-            x['th'] = new
-            changed.append(c)
-        else:
-            stale.append(c)
+    for table, field, web in ((FIX, 'th', False), (FIX_WEB, 'th', True), (FIX_EN, 'en', False)):
+        for c, (old, new) in table.items():
+            x = by.get(c)
+            if x is None:
+                stale.append(c)
+            elif x.get(field) == new and (not web or x.get('thx')):
+                ok.append(c)
+            elif x.get(field) in (old, new):
+                x[field] = new
+                if web:
+                    x['thx'] = 1
+                changed.append(c)
+            else:
+                stale.append(c)
     return changed, ok, stale
-
 
 def main(paths):
     for path in paths:

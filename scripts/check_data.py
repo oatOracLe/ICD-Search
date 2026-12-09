@@ -22,7 +22,7 @@ Python 3.10+, standard library only.
   m  ICD-10 Thai names: none starts with a connective or suffix word (a wrapped title that lost its first
      line, e.g. "อักเสบจากสาเหตุ…"), none ends with one, no unbalanced brackets, no text repeated right after
      itself, no lost tone mark (a space after ั ึ ื, "ถุงนำ"), no title that ends with the next code's whole name;
-     legitimate fragments are allowlisted
+     legitimate fragments are allowlisted. English titles: no chapter heading glued on
   n  split codes: codes-core.json plus the notes file it names equal codes.json, code by code and field by
      field (scripts/split_codes.py makes them; the page loads them instead of codes.json). i and l skip
      these two files: n keeps them equal to codes.json, which i, l and m read.
@@ -686,6 +686,14 @@ def check_thai_names(c, d):
         if (len(tb) >= 12 and len(ta) > len(tb) + 4 and ta.endswith(tb) and not b['c'].startswith(a['c'])
                 and a['c'] not in TH_GLUE_OK):
             c.err(f'{a["c"]}: Thai name ends with the whole name of {b["c"]}, probably glued: {short(a["th"], 40)!r}')
+    # English: the next chapter's heading glued onto the last code of a chapter (N99.9 "... unspecified Pregnancy,
+    # childbirth and the puerperium (O00–O99)"); scripts/who_icd10/th_names_fix.py FIX_EN holds the repairs
+    heads = [h['en'] for h in d.json.get('icd10/codes.json', {}).get('chapters', []) if h.get('en')]
+    for x in codes:
+        en = x.get('en') or ''
+        h = next((h for h in heads if ' ' + h in en), None)
+        if h:
+            c.err(f'{x["c"]}: English title has the chapter heading {h!r} glued on: {short(en, 60)!r}')
     c.info = f'{len(codes)} ICD-10 names'
 
 
