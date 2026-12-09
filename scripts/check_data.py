@@ -19,7 +19,9 @@ Python 3.10+, standard library only.
   i  Thai text: no "ซ้ำย", no leaked running header of the NHSO 2562 manual
   l  Thai spelling: marks without a base letter, doubled tone marks, stray Latin letters
   m  ICD-10 Thai names: none starts with a connective or suffix word (a wrapped title that lost its first
-     line, e.g. "อักเสบจากสาเหตุ…"), none ends with one, no unbalanced brackets; legitimate fragments are allowlisted
+     line, e.g. "อักเสบจากสาเหตุ…"), none ends with one, no unbalanced brackets, no text repeated right after
+     itself, no lost tone mark (a space after ั ึ ื, "ถุงนำ"), no title that ends with the next code's whole name;
+     legitimate fragments are allowlisted
   j  guard: no tracked file named like internal material (SCG 2017 scans, PDFs, OneOCR/WinOCR
      files) and no tracked text file containing the hospital-only watermark
 
@@ -636,6 +638,13 @@ def check_thai_ortho(c, d):
 # scripts/who_icd10/th_names_fix.py). A name that begins with one of these words, or ends with a connective, is a fragment.
 TH_FRAGMENT_START = re.compile('^(อักเสบ|จาก|และ|กับ|ที่|ของ|ซึ่ง|หรือ|ใน|ไว้|ได้(?!รับ)|แทรกซ้อน|ไม่ระบุ|จำแนก|อื่น$)')
 TH_FRAGMENT_END = re.compile('(และ|ของ|หรือ|กับ|ซึ่ง)$')
+# Extraction slips: a tone mark lost and replaced by a space (ตั ง, ลิ น, นิ ว), "นำ" for "น้ำ", known typos.
+TH_STRAY = re.compile('[ก-ฮ][ัึื] [ก-ฮ]|ลิ น|นิ ว|ถุงนำ|ท่อนำดี|ท่อนำตา|ระบบนำตา|นำลาย|นำเหลือง|นำดี|ยานพานหะ|ระบรายละเอียด|รายลเอียด')
+# A phrase of 10+ Thai letters repeated with nothing between (C83.7 "มะเร็งต่อมน้ำเหลืองชนิดมะเร็งต่อมน้ำเหลืองชนิด…").
+TH_DOUBLED = re.compile('([ก-๙]{10,}?)\\1')
+# A title that ends with the whole name of the next code is two titles glued together (I51.2 + I51.3);
+# Z32.0 "ยังไม่ยืนยันว่าตั้งครรภ์" legitimately ends with the name of Z32.1.
+TH_GLUE_OK = {'Z32.0'}
 # Names that look like fragments but are right. TM 5th-character names are short on purpose (their English is a
 # fragment too, and the page shows them under the parent's name); the others are complete titles in the TM 2016 book.
 TH_FRAGMENT_OK = {
@@ -662,6 +671,15 @@ def check_thai_names(c, d):
             c.err(f'{x["c"]}: Thai name ends with a connective, probably cut off: {short(th, 40)!r}')
         elif th.count('[') != th.count(']') or th.count('(') != th.count(')'):
             c.err(f'{x["c"]}: Thai name has unbalanced brackets: {short(th, 40)!r}')
+        elif TH_STRAY.search(th):
+            c.err(f'{x["c"]}: Thai name has a lost tone mark or typo ({TH_STRAY.search(th).group(0)!r}): {short(th, 40)!r}')
+        elif TH_DOUBLED.search(th):
+            c.err(f'{x["c"]}: Thai name repeats {TH_DOUBLED.search(th).group(1)!r}: {short(th, 40)!r}')
+    for a, b in zip(codes, codes[1:]):
+        ta, tb = re.sub(r'\s+', '', a.get('th') or ''), re.sub(r'\s+', '', b.get('th') or '')
+        if (len(tb) >= 12 and len(ta) > len(tb) + 4 and ta.endswith(tb) and not b['c'].startswith(a['c'])
+                and a['c'] not in TH_GLUE_OK):
+            c.err(f'{a["c"]}: Thai name ends with the whole name of {b["c"]}, probably glued: {short(a["th"], 40)!r}')
     c.info = f'{len(codes)} ICD-10 names'
 
 
