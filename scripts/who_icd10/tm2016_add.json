@@ -7510,6 +7510,12 @@
 "tm16":1
 },
 {
+"c":"K08.80",
+"en":"Toothache NOS",
+"th":"ปวดฟัน NOS",
+"tm16":1
+},
+{
 "c":"K08.81",
 "en":"Irregular alveolar process",
 "th":"สันกระดูกเบ้าฟันไม่สม่้าเสมอ",
@@ -37897,6 +37903,564 @@
 "opt":1
 },
 {
+"c":"M99.00",
+"en":"Segmental and somatic dysfunction, head region",
+"th":"การทำหน้าที่ผิดปกติเป็นส่วนและโซมาติก บริเวณศีรษะ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.01",
+"en":"Segmental and somatic dysfunction, cervical region",
+"th":"การทำหน้าที่ผิดปกติเป็นส่วนและโซมาติก บริเวณคอ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.02",
+"en":"Segmental and somatic dysfunction, thoracic region",
+"th":"การทำหน้าที่ผิดปกติเป็นส่วนและโซมาติก บริเวณทรวงอก",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.03",
+"en":"Segmental and somatic dysfunction, lumbar region",
+"th":"การทำหน้าที่ผิดปกติเป็นส่วนและโซมาติก บริเวณเอว",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.04",
+"en":"Segmental and somatic dysfunction, sacral region",
+"th":"การทำหน้าที่ผิดปกติเป็นส่วนและโซมาติก บริเวณใต้กระเบนเหน็บ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.05",
+"en":"Segmental and somatic dysfunction, pelvic region",
+"th":"การทำหน้าที่ผิดปกติเป็นส่วนและโซมาติก บริเวณเชิงกราน",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.06",
+"en":"Segmental and somatic dysfunction, lower extremity",
+"th":"การทำหน้าที่ผิดปกติเป็นส่วนและโซมาติก ขา",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.07",
+"en":"Segmental and somatic dysfunction, upper extremity",
+"th":"การทำหน้าที่ผิดปกติเป็นส่วนและโซมาติก แขน",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.08",
+"en":"Segmental and somatic dysfunction, rib cage",
+"th":"การทำหน้าที่ผิดปกติเป็นส่วนและโซมาติก ซี่โครง",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.09",
+"en":"Segmental and somatic dysfunction, abdomen and other",
+"th":"การทำหน้าที่ผิดปกติเป็นส่วนและโซมาติก ท้องและตำแหน่งอื่น",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.10",
+"en":"Subluxation complex (vertebral), head region",
+"th":"การเลื่อน (ของกระดูกสันหลัง) ซับซ้อน บริเวณศีรษะ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.11",
+"en":"Subluxation complex (vertebral), cervical region",
+"th":"การเลื่อน (ของกระดูกสันหลัง) ซับซ้อน บริเวณคอ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.12",
+"en":"Subluxation complex (vertebral), thoracic region",
+"th":"การเลื่อน (ของกระดูกสันหลัง) ซับซ้อน บริเวณทรวงอก",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.13",
+"en":"Subluxation complex (vertebral), lumbar region",
+"th":"การเลื่อน (ของกระดูกสันหลัง) ซับซ้อน บริเวณเอว",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.14",
+"en":"Subluxation complex (vertebral), sacral region",
+"th":"การเลื่อน (ของกระดูกสันหลัง) ซับซ้อน บริเวณใต้กระเบนเหน็บ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.20",
+"en":"Subluxation stenosis of neural canal, head region",
+"th":"ช่องเส้นประสาทตีบจากการเลื่อน บริเวณศีรษะ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.21",
+"en":"Subluxation stenosis of neural canal, cervical region",
+"th":"ช่องเส้นประสาทตีบจากการเลื่อน บริเวณคอ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.22",
+"en":"Subluxation stenosis of neural canal, thoracic region",
+"th":"ช่องเส้นประสาทตีบจากการเลื่อน บริเวณทรวงอก",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.23",
+"en":"Subluxation stenosis of neural canal, lumbar region",
+"th":"ช่องเส้นประสาทตีบจากการเลื่อน บริเวณเอว",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.24",
+"en":"Subluxation stenosis of neural canal, sacral region",
+"th":"ช่องเส้นประสาทตีบจากการเลื่อน บริเวณใต้กระเบนเหน็บ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.30",
+"en":"Osseous stenosis of neural canal, head region",
+"th":"ช่องเส้นประสาทตีบจากกระดูก บริเวณศีรษะ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.31",
+"en":"Osseous stenosis of neural canal, cervical region",
+"th":"ช่องเส้นประสาทตีบจากกระดูก บริเวณคอ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.32",
+"en":"Osseous stenosis of neural canal, thoracic region",
+"th":"ช่องเส้นประสาทตีบจากกระดูก บริเวณทรวงอก",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.33",
+"en":"Osseous stenosis of neural canal, lumbar region",
+"th":"ช่องเส้นประสาทตีบจากกระดูก บริเวณเอว",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.34",
+"en":"Osseous stenosis of neural canal, sacral region",
+"th":"ช่องเส้นประสาทตีบจากกระดูก บริเวณใต้กระเบนเหน็บ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.40",
+"en":"Connective tissue stenosis of neural canal, head region",
+"th":"ช่องเส้นประสาทตีบจากเนื้อเยื่อเกี่ยวพัน บริเวณศีรษะ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.41",
+"en":"Connective tissue stenosis of neural canal, cervical region",
+"th":"ช่องเส้นประสาทตีบจากเนื้อเยื่อเกี่ยวพัน บริเวณคอ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.42",
+"en":"Connective tissue stenosis of neural canal, thoracic region",
+"th":"ช่องเส้นประสาทตีบจากเนื้อเยื่อเกี่ยวพัน บริเวณทรวงอก",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.43",
+"en":"Connective tissue stenosis of neural canal, lumbar region",
+"th":"ช่องเส้นประสาทตีบจากเนื้อเยื่อเกี่ยวพัน บริเวณเอว",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.44",
+"en":"Connective tissue stenosis of neural canal, sacral region",
+"th":"ช่องเส้นประสาทตีบจากเนื้อเยื่อเกี่ยวพัน บริเวณใต้กระเบนเหน็บ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.51",
+"en":"Intervertebral disc stenosis of neural canal, cervical region",
+"th":"ช่องเส้นประสาทตีบจากหมอนรองกระดูกสันหลัง บริเวณคอ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.52",
+"en":"Intervertebral disc stenosis of neural canal, thoracic region",
+"th":"ช่องเส้นประสาทตีบจากหมอนรองกระดูกสันหลัง บริเวณทรวงอก",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.53",
+"en":"Intervertebral disc stenosis of neural canal, lumbar region",
+"th":"ช่องเส้นประสาทตีบจากหมอนรองกระดูกสันหลัง บริเวณเอว",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.54",
+"en":"Intervertebral disc stenosis of neural canal, sacral region",
+"th":"ช่องเส้นประสาทตีบจากหมอนรองกระดูกสันหลัง บริเวณใต้กระเบนเหน็บ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.61",
+"en":"Osseous and subluxation stenosis of intervertebral foramina, cervical region",
+"th":"ช่องเส้นประสาทตีบจากกระดูกและการเลื่อน บริเวณคอ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.62",
+"en":"Osseous and subluxation stenosis of intervertebral foramina, thoracic region",
+"th":"ช่องเส้นประสาทตีบจากกระดูกและการเลื่อน บริเวณทรวงอก",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.63",
+"en":"Osseous and subluxation stenosis of intervertebral foramina, lumbar region",
+"th":"ช่องเส้นประสาทตีบจากกระดูกและการเลื่อน บริเวณเอว",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.64",
+"en":"Osseous and subluxation stenosis of intervertebral foramina, sacral region",
+"th":"ช่องเส้นประสาทตีบจากกระดูกและการเลื่อน บริเวณใต้กระเบนเหน็บ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.71",
+"en":"Connective tissue and disc stenosis of intervertebral foramina, cervical region",
+"th":"ช่องเส้นประสาทตีบจากเนื้อเยื่อเกี่ยวพันและหมอนรองกระดูก บริเวณคอ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.72",
+"en":"Connective tissue and disc stenosis of intervertebral foramina, thoracic region",
+"th":"ช่องเส้นประสาทตีบจากเนื้อเยื่อเกี่ยวพันและหมอนรองกระดูก บริเวณทรวงอก",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.73",
+"en":"Connective tissue and disc stenosis of intervertebral foramina, lumbar region",
+"th":"ช่องเส้นประสาทตีบจากเนื้อเยื่อเกี่ยวพันและหมอนรองกระดูก บริเวณเอว",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.74",
+"en":"Connective tissue and disc stenosis of intervertebral foramina, sacral region",
+"th":"ช่องเส้นประสาทตีบจากเนื้อเยื่อเกี่ยวพันและหมอนรองกระดูก บริเวณใต้กระเบนเหน็บ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.80",
+"en":"Other biomechanical lesions, head region",
+"th":"รอยโรคอื่นทางกลไกชีวภาพ บริเวณศีรษะ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.81",
+"en":"Other biomechanical lesions, cervical region",
+"th":"รอยโรคอื่นทางกลไกชีวภาพ บริเวณคอ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.82",
+"en":"Other biomechanical lesions, thoracic region",
+"th":"รอยโรคอื่นทางกลไกชีวภาพ บริเวณทรวงอก",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.83",
+"en":"Other biomechanical lesions, lumbar region",
+"th":"รอยโรคอื่นทางกลไกชีวภาพ บริเวณเอว",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.84",
+"en":"Other biomechanical lesions, sacral region",
+"th":"รอยโรคอื่นทางกลไกชีวภาพ บริเวณใต้กระเบนเหน็บ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.85",
+"en":"Other biomechanical lesions, pelvic region",
+"th":"รอยโรคอื่นทางกลไกชีวภาพ บริเวณเชิงกราน",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.86",
+"en":"Other biomechanical lesions, lower extremity",
+"th":"รอยโรคอื่นทางกลไกชีวภาพ ขา",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.87",
+"en":"Other biomechanical lesions, upper extremity",
+"th":"รอยโรคอื่นทางกลไกชีวภาพ แขน",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.88",
+"en":"Other biomechanical lesions, rib cage",
+"th":"รอยโรคอื่นทางกลไกชีวภาพ ซี่โครง",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.89",
+"en":"Other biomechanical lesions, abdomen and other",
+"th":"รอยโรคอื่นทางกลไกชีวภาพ ท้องและตำแหน่งอื่น",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.90",
+"en":"Biomechanical lesion, unspecified, head region",
+"th":"รอยโรคทางกลไกชีวภาพ ไม่ระบุรายละเอียด บริเวณศีรษะ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.91",
+"en":"Biomechanical lesion, unspecified, cervical region",
+"th":"รอยโรคทางกลไกชีวภาพ ไม่ระบุรายละเอียด บริเวณคอ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.92",
+"en":"Biomechanical lesion, unspecified, thoracic region",
+"th":"รอยโรคทางกลไกชีวภาพ ไม่ระบุรายละเอียด บริเวณทรวงอก",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.93",
+"en":"Biomechanical lesion, unspecified, lumbar region",
+"th":"รอยโรคทางกลไกชีวภาพ ไม่ระบุรายละเอียด บริเวณเอว",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.94",
+"en":"Biomechanical lesion, unspecified, sacral region",
+"th":"รอยโรคทางกลไกชีวภาพ ไม่ระบุรายละเอียด บริเวณใต้กระเบนเหน็บ",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.95",
+"en":"Biomechanical lesion, unspecified, pelvic region",
+"th":"รอยโรคทางกลไกชีวภาพ ไม่ระบุรายละเอียด บริเวณเชิงกราน",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.96",
+"en":"Biomechanical lesion, unspecified, lower extremity",
+"th":"รอยโรคทางกลไกชีวภาพ ไม่ระบุรายละเอียด ขา",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.97",
+"en":"Biomechanical lesion, unspecified, upper extremity",
+"th":"รอยโรคทางกลไกชีวภาพ ไม่ระบุรายละเอียด แขน",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.98",
+"en":"Biomechanical lesion, unspecified, rib cage",
+"th":"รอยโรคทางกลไกชีวภาพ ไม่ระบุรายละเอียด ซี่โครง",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
+"c":"M99.99",
+"en":"Biomechanical lesion, unspecified, abdomen and other",
+"th":"รอยโรคทางกลไกชีวภาพ ไม่ระบุรายละเอียด ท้องและตำแหน่งอื่น",
+"tm16":1,
+"thx":1,
+"cmp":1,
+"opt":1
+},
+{
 "c":"N00.00",
 "en":"Acute nephritic syndrome, minor glomerular abnormality, IgM staining",
 "th":"กลุ่มอาการไตอักเสบเฉียบพลัน โกลเมอรูลัสผิดปกติเล็กน้อย ย้อมติดสีไอจีเอ็ม",
@@ -47387,6 +47951,34 @@
 "tm16":1
 },
 {
+"c":"U08",
+"en":"Personal history of COVID-19",
+"th":"ประวัติส่วนตัวของโควิด-19",
+"tm16":1,
+"thx":1
+},
+{
+"c":"U08.9",
+"en":"Personal history of COVID-19, unspecified",
+"th":"ประวัติส่วนตัวของโควิด-19 ไม่ระบุรายละเอียด",
+"tm16":1,
+"thx":1
+},
+{
+"c":"U09",
+"en":"Post COVID-19 condition",
+"th":"ภาวะหลังโควิด-19",
+"tm16":1,
+"thx":1
+},
+{
+"c":"U09.9",
+"en":"Post COVID-19 condition, unspecified",
+"th":"ภาวะหลังโควิด-19 ไม่ระบุรายละเอียด",
+"tm16":1,
+"thx":1
+},
+{
 "c":"U10",
 "en":"Multisystem inflammatory syndrome associated with COVID-19",
 "th":"กลุ่มอาการอักเสบหลายระบบที่สัมพันธ์กับโควิด-19",
@@ -47399,6 +47991,124 @@
 "th":"กลุ่มอาการอักเสบหลายระบบที่สัมพันธ์กับโควิด-19 ไม่ระบุรายละเอียด",
 "tm16":1,
 "thx":1
+},
+{
+"c":"U80",
+"en":"Agent resistant to penicillin and related antibiotics",
+"th":"เชื้อดื้อยาเพนิซิลลินและยาปฏิชีวนะที่สัมพันธ์กัน",
+"who_del":1,
+"rep":[
+"U82"
+],
+"tm16":1
+},
+{
+"c":"U80.0",
+"en":"Penicillin resistant agent",
+"th":"เชื้อดื้อยาเพนิซิลลิน",
+"who_del":1,
+"rep":[
+"U82.0"
+],
+"tm16":1
+},
+{
+"c":"U80.1",
+"en":"Methicillin resistant agent",
+"th":"เชื้อดื้อยาเมทิซิลลิน",
+"who_del":1,
+"rep":[
+"U82.1"
+],
+"tm16":1
+},
+{
+"c":"U80.8",
+"en":"Agent resistant to other penicillin-related antibiotic",
+"th":"เชื้อดื้อยาปฏิชีวนะอื่นที่สัมพันธ์กับเพนิซิลลิน",
+"who_del":1,
+"rep":[
+"U82.8"
+],
+"tm16":1
+},
+{
+"c":"U81",
+"en":"Agent resistant to vancomycin and related antibiotics",
+"th":"เชื้อดื้อยาแวนโคไมซินและยาปฏิชีวนะที่สัมพันธ์กัน",
+"who_del":1,
+"rep":[
+"U83"
+],
+"tm16":1
+},
+{
+"c":"U81.0",
+"en":"Vancomycin resistant agent",
+"th":"เชื้อดื้อยาแวนโคไมซิน",
+"who_del":1,
+"rep":[
+"U83.0"
+],
+"tm16":1
+},
+{
+"c":"U81.8",
+"en":"Agent resistant to other vancomycin-related antibiotic",
+"th":"เชื้อดื้อยาปฏิชีวนะอื่นที่สัมพันธ์กับแวนโคไมซิน",
+"who_del":1,
+"rep":[
+"U83.1"
+],
+"tm16":1
+},
+{
+"c":"U88",
+"en":"Agent resistant to multiple antibiotics",
+"th":"เชื้อดื้อยาปฏิชีวนะหลายชนิด",
+"notes":[
+{
+"t":"note",
+"en":[
+"This category is provided for use when a bacterial agent is resistant to two or more antibiotics but there is insufficient detail to determine which antibiotic is contributing most to the “main condition”. It should also be used for primary tabulation purposes when it is more convenient to record a single code; otherwise each specific antibiotic-resistant agent should be coded separately."
+]
+}
+],
+"who_del":1,
+"rep":[
+"U83.7"
+],
+"tm16":1
+},
+{
+"c":"U89",
+"en":"Agent resistant to other and unspecified antibiotics",
+"th":"เชื้อดื้อยาปฏิชีวนะอื่นและที่ไม่ระบุรายละเอียด",
+"who_del":1,
+"rep":[
+"U83"
+],
+"tm16":1
+},
+{
+"c":"U89.8",
+"en":"Agent resistant other single specified antibiotic",
+"th":"เชื้อดื้อยาปฏิชีวนะอื่นที่ระบุรายละเอียดชนิดเดียว",
+"who_del":1,
+"rep":[
+"U83.8"
+],
+"tm16":1
+},
+{
+"c":"U89.9",
+"en":"Agent resistant to unspecified antibiotic",
+"th":"เชื้อดื้อยาปฏิชีวนะที่ไม่ระบุรายละเอียด",
+"who_del":1,
+"rep":[
+"U83.9"
+],
+"tm16":1
 },
 {
 "c":"Z22.5",
@@ -47420,6 +48130,376 @@
 "B18.1",
 "B18.2"
 ],
+"tm16":1
+},
+{
+"c":"Z89.20",
+"en":"Loss of upper limb, forequarter, postoperative or acquired",
+"th":"การสูญเสียแขน ข้อไหล่รวมกระดูกสะบักและกระดูกไหปลาร้า จากการผ่าตัดหรือเหตุอื่น",
+"tm16":1
+},
+{
+"c":"Z89.21",
+"en":"Loss of upper limb, shoulder disarticulation, postoperative or acquired",
+"th":"การสูญเสียแขน ระดับข้อไหล่ จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of upper limb, shoulder disarticulation, postoperative or acquired"
+],
+"th":[
+"แขนถูกตัด ข้อไหล่หลุดจากกัน จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z89.22",
+"en":"Loss of upper limb above elbow [AE], postoperative or acquired",
+"th":"การสูญเสียแขนระดับเหนือศอก [เออี] จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of upper limb above elbow [AE], postoperative or acquired"
+],
+"th":[
+"แขนถูกตัดถึงระดับเหนือศอก [เออี] จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z89.23",
+"en":"Loss of upper limb, elbow disarticulation, postoperative or acquired",
+"th":"การสูญเสียแขน ระดับข้อศอก จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of upper limb, elbow disarticulation, postoperative or acquired"
+],
+"th":[
+"แขนถูกตัด ข้อศอกหลุดจากกัน จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z89.24",
+"en":"Loss of upper limb below elbow [BE], postoperative or acquired",
+"th":"การสูญเสียแขนระดับใต้ศอก [บีอี] จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of upper limb below elbow [BE], postoperative or acquired"
+],
+"th":[
+"แขนถูกตัดระดับใต้ศอก [บีอี] จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z89.29",
+"en":"Loss of upper limb above wrist, unspecified, postoperative or acquired",
+"th":"การสูญเสียแขนเหนือข้อมือ ไม่ระบุรายละเอียด จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of upper limb above wrist, unspecified, postoperative or acquired"
+],
+"th":[
+"แขนถูกตัดเหนือข้อมือ ไม่ระบุรายละเอียด จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z89.41",
+"en":"Loss of ankle, ankle disarticulation, postoperative or acquired",
+"th":"การสูญเสียข้อเท้า ข้อเท้าหลุดจากกัน จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of ankle, ankle disarticulation, postoperative or acquired"
+],
+"th":[
+"ข้อเท้าถูกตัด ข้อเท้าหลุดจากกัน จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z89.42",
+"en":"Loss of tarsal, Syme amputation, postoperative or acquired",
+"th":"การสูญเสียกระดูกข้อเท้า ถูกตัดแบบซิม จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of tarsal, Syme amputation, postoperative or acquired"
+],
+"th":[
+"กระดูกข้อเท้าถูกตัด แบบซิม จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z89.43",
+"en":"Loss of tarsal, Boyd amputation, postoperative or acquired",
+"th":"การสูญเสียกระดูกข้อเท้า ถูกตัดแบบบอยด์ จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of tarsal, Boyd amputation, postoperative or acquired"
+],
+"th":[
+"กระดูกข้อเท้าถูกตัด แบบบอยด์ จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z89.44",
+"en":"Loss of tarsal, Pirogoff amputation, postoperative or acquired",
+"th":"การสูญเสียกระดูกข้อเท้า ถูกตัดแบบพีโรกอฟ จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of tarsal, Pirogoff amputation, postoperative or acquired"
+],
+"th":[
+"กระดูกข้อเท้าถูกตัด แบบพีโรกอฟ จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1,
+"thx":1
+},
+{
+"c":"Z89.45",
+"en":"Loss of foot, postoperative or acquired",
+"th":"การสูญเสียเท้า จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of foot, postoperative or acquired"
+],
+"th":[
+"เท้าถูกตัด จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z89.46",
+"en":"Loss of great toe, postoperative or acquired",
+"th":"การสูญเสียนิ้วหัวแม่เท้า จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of great toe, postoperative or acquired"
+],
+"th":[
+"นิ้วหัวแม่เท้าถูกตัด จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z89.47",
+"en":"Loss of other toe(s), postoperative or acquired",
+"th":"การสูญเสียนิ้วเท้านิ้วอื่น จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of other toe(s), postoperative or acquired"
+],
+"th":[
+"นิ้วเท้านิ้วอื่นถูกตัด จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z89.51",
+"en":"Loss of leg, knee disarticulation, postoperative or acquired",
+"th":"การสูญเสียขา ข้อเข่าหลุดจากกัน จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of leg, knee disarticulation, postoperative or acquired"
+],
+"th":[
+"ขาถูกตัด ข้อเข่าหลุดจากกัน จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z89.52",
+"en":"Loss of leg below knee [BK], postoperative or acquired",
+"th":"การสูญเสียขาระดับใต้เข่า [บีเค] จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation of leg below knee [BK], postoperative or acquired"
+],
+"th":[
+"ขาถูกตัดต่ำกว่าเข่า[บีเค] จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z89.61",
+"en":"Loss of leg above knee, hemipelvectomy, postoperative or acquired",
+"th":"การสูญเสียขาเหนือระดับเข่า แบบตัดครึ่งเชิงกราน จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation above knee, hemipelvectomy, postoperative or acquired"
+],
+"th":[
+"ขาเหนือระดับเข่าถูกตัด แบบตัดครึ่งเชิงกราน จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1,
+"thx":1
+},
+{
+"c":"Z89.62",
+"en":"Loss of leg above knee, hindquarter, postoperative or acquired",
+"th":"การสูญเสียขาเหนือระดับเข่า แบบฮินด์ควอเตอร์ (ตัดขาพร้อมครึ่งเชิงกราน) จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation above knee, hindquarter, postoperative or acquired"
+],
+"th":[
+"ขาเหนือระดับเข่าถูกตัด แบบฮินด์ควอเตอร์ จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1,
+"thx":1
+},
+{
+"c":"Z89.63",
+"en":"Loss of leg above knee, hip disarticulation, postoperative or acquired",
+"th":"การสูญเสียขาเหนือระดับเข่า ข้อสะโพกหลุดจากกัน จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation above knee, hip disarticulation, postoperative or acquired"
+],
+"th":[
+"ขาถูกตัดเหนือระดับเข่า ข้อสะโพกหลุดจากกัน จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1,
+"thx":1
+},
+{
+"c":"Z89.64",
+"en":"Loss of leg above knee, AK amputation, postoperative or acquired",
+"th":"การสูญเสียขาเหนือระดับเข่า แบบเอเค จากการผ่าตัดหรือเหตุอื่น",
+"notes":[
+{
+"t":"inclusion",
+"en":[
+"Amputation above knee, AK amputation, postoperative or acquired"
+],
+"th":[
+"ขาถูกตัดเหนือระดับเข่า แบบเอเค จากการผ่าตัดหรือเหตุอื่น"
+]
+}
+],
+"tm16":1
+},
+{
+"c":"Z96.60",
+"en":"Presence of shoulder joint prosthesis",
+"th":"การมีข้อไหล่เทียม",
+"tm16":1
+},
+{
+"c":"Z96.61",
+"en":"Presence of elbow joint prosthesis",
+"th":"การมีข้อศอกเทียม",
+"tm16":1
+},
+{
+"c":"Z96.62",
+"en":"Presence of wrist joint prosthesis",
+"th":"การมีข้อมือเทียม",
+"tm16":1
+},
+{
+"c":"Z96.63",
+"en":"Presence of prosthesis of joint of hand",
+"th":"การมีข้อเทียมอื่นของมือ",
+"tm16":1
+},
+{
+"c":"Z96.64",
+"en":"Presence of hip joint prosthesis",
+"th":"การมีข้อสะโพกเทียม",
+"tm16":1
+},
+{
+"c":"Z96.65",
+"en":"Presence of knee joint prosthesis",
+"th":"การมีข้อเข่าเทียม",
+"tm16":1
+},
+{
+"c":"Z96.66",
+"en":"Presence of ankle joint prosthesis",
+"th":"การมีข้อเท้าเทียม",
+"tm16":1
+},
+{
+"c":"Z96.68",
+"en":"Presence of other orthopaedic joint prosthesis",
+"th":"การมีข้อเทียมชนิดอื่น",
+"tm16":1
+},
+{
+"c":"Z96.69",
+"en":"Presence of orthopaedic joint prosthesis, unspecified",
+"th":"การมีข้อเทียม ไม่ระบุรายละเอียด",
 "tm16":1
 }
 ]

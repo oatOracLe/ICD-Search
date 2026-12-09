@@ -13,6 +13,11 @@ Three kinds of record come out:
                (M site tables, N staining) and are the site's own translation otherwise. Flag thx.
 3. Single    - codes added one by one (SINGLE): Thai is the site's translation. Flag thx.
 
+4. Appendix E - codes that are in the Thai DRG code list (table tdrg_dx_mdc, all flagged unacceptable as principal
+               diagnosis) but not in the principal-diagnosis table: M99.xx site codes (composed), Z89.xx / Z96.6x /
+               K08.80 / U80-U89 (restored from TM 2009), U08.9 / U09.9 (post-2016 WHO additions, SINGLE). The 3-character
+               parents U80, U81, U89 come back with them (EXTRA).
+
 4th characters that WHO defines in a subdivision list but our WHO extraction missed (O04.1-O04.9, R87.x, F7x.9)
 are added as ordinary WHO codes (flag gen), and broken names noticed on the way are fixed (FIX).
 
@@ -75,6 +80,18 @@ STAIN = {  # before N00, ICD-10-TM extension (e-book p.421)
     '2': ('IgG staining', 'ย้อมติดสีไอจีจี'),
     '8': ('multiple immunoglobulin staining', 'ย้อมติดสีอิมมูโนโกลบูลินหลายชนิด'),
     '9': ('staining unspecified', 'ไม่ระบุการย้อมสี'),
+}
+M99 = {  # site of lesion, WHO supplementary subclassification for M99 (e-book p.418; Thai labels cleaned up)
+    '0': ('head region', 'บริเวณศีรษะ'),
+    '1': ('cervical region', 'บริเวณคอ'),
+    '2': ('thoracic region', 'บริเวณทรวงอก'),
+    '3': ('lumbar region', 'บริเวณเอว'),
+    '4': ('sacral region', 'บริเวณใต้กระเบนเหน็บ'),
+    '5': ('pelvic region', 'บริเวณเชิงกราน'),
+    '6': ('lower extremity', 'ขา'),
+    '7': ('upper extremity', 'แขน'),
+    '8': ('rib cage', 'ซี่โครง'),
+    '9': ('abdomen and other', 'ท้องและตำแหน่งอื่น'),
 }
 FRACTURE = {'0': ('closed', 'แบบปิด'), '1': ('open', 'แบบเปิด')}
 THORAX = {'0': ('without open wound into thoracic cavity', 'ไม่มีแผลเปิดเข้าสู่ช่องอก'),
@@ -246,6 +263,14 @@ for _p, _e, _t in (('J96.0', 'Acute respiratory failure', 'การหายใ
     SINGLE[_p + '0'] = (_e + ', type I [hypoxic]', _t + ' ชนิดที่ 1 [ออกซิเจนในเลือดต่ำ]')
     SINGLE[_p + '1'] = (_e + ', type II [hypercapnic]', _t + ' ชนิดที่ 2 [คาร์บอนไดออกไซด์ในเลือดสูง]')
     SINGLE[_p + '9'] = (_e + ', type unspecified', _t + ' ไม่ระบุชนิด')
+SINGLE.update({
+    'U08': ('Personal history of COVID-19', 'ประวัติส่วนตัวของโควิด-19'),
+    'U08.9': ('Personal history of COVID-19, unspecified', 'ประวัติส่วนตัวของโควิด-19 ไม่ระบุรายละเอียด'),
+    'U09': ('Post COVID-19 condition', 'ภาวะหลังโควิด-19'),
+    'U09.9': ('Post COVID-19 condition, unspecified', 'ภาวะหลังโควิด-19 ไม่ระบุรายละเอียด'),
+})
+# 3-character parents of Appendix E codes, restored from TM 2009 (WHO-deleted U80-U89 resistance categories)
+EXTRA = ('U80', 'U81', 'U89')
 DAGGER = {'B48.5': '†', 'G94.3': '*'}
 
 # restored TM 2009 records whose 2016 meaning differs
@@ -255,6 +280,26 @@ RENAME = {
     'S36.91': ('Injury of unspecified intra-abdominal organ with open wound into cavity',
                'การบาดเจ็บที่อวัยวะที่ไม่ระบุรายละเอียดในช่องท้องร่วมกับมีแผลเปิดเข้าสู่ช่องท้อง'),
 }
+RENAME.update({  # Z89 names of the TM 2009 records that were mistranslated or mistyped
+    'Z89.44': ('Loss of tarsal, Pirogoff amputation, postoperative or acquired',
+               'การสูญเสียกระดูกข้อเท้า ถูกตัดแบบพีโรกอฟ จากการผ่าตัดหรือเหตุอื่น'),
+    'Z89.61': ('Loss of leg above knee, hemipelvectomy, postoperative or acquired',
+               'การสูญเสียขาเหนือระดับเข่า แบบตัดครึ่งเชิงกราน จากการผ่าตัดหรือเหตุอื่น'),
+    'Z89.62': ('Loss of leg above knee, hindquarter, postoperative or acquired',
+               'การสูญเสียขาเหนือระดับเข่า แบบฮินด์ควอเตอร์ (ตัดขาพร้อมครึ่งเชิงกราน) จากการผ่าตัดหรือเหตุอื่น'),
+    'Z89.63': ('Loss of leg above knee, hip disarticulation, postoperative or acquired',
+               'การสูญเสียขาเหนือระดับเข่า ข้อสะโพกหลุดจากกัน จากการผ่าตัดหรือเหตุอื่น'),
+})
+# inclusion notes of those records (English typo, Thai wording)
+NOTE_FIX = {
+    'Z89.61': (['Amputation above knee, hemipelvectomy, postoperative or acquired'],
+               ['ขาเหนือระดับเข่าถูกตัด แบบตัดครึ่งเชิงกราน จากการผ่าตัดหรือเหตุอื่น']),
+    'Z89.62': (['Amputation above knee, hindquarter, postoperative or acquired'],
+               ['ขาเหนือระดับเข่าถูกตัด แบบฮินด์ควอเตอร์ จากการผ่าตัดหรือเหตุอื่น']),
+}
+# restored TM 2009 records whose English name or notes are scanning debris (not translated: no thx)
+EN_FIX = {'U89.9': 'Agent resistant to unspecified antibiotic'}
+NOTES_DROP = {'U89.9'}  # holds the ICD-O morphology preface that the old extraction attached to it
 # TM 2009 codes that ICD-10-TM 2016 reuses as site codes: built like their siblings instead
 RECOMPOSE = {'M89.80', 'M89.88'}
 # broken names already on the site
@@ -276,7 +321,7 @@ def label_for(c, parent):
     d = c[-1]
     ch, cat = c[0], int(c[1:3])
     if ch == 'M' and (len(c) == 6 or cat == 45 and len(c) == 5):  # M45: site code is the 4th character
-        t = KNEE if cat == 23 else SPINE if 40 <= cat <= 54 else SITE
+        t = KNEE if cat == 23 else SPINE if 40 <= cat <= 54 else M99 if cat == 99 else SITE
         return t.get(d) + ('opt',) if d in t else None
     if ch == 'S' and len(c) == 6:
         t = THORAX if c.startswith('S26') else FRACTURE
@@ -299,12 +344,15 @@ def label_for(c, parent):
 
 def main(supp):
     cur = json.load(open(os.path.join(ROOT, 'web/data/icd10/codes.json'), encoding='utf8'))
-    site = {x['c']: x for x in cur['codes']}
+    # re-runnable on data that already has the merge applied: codes this script added are not "on the site" yet
+    prev = {r['c'] for r in json.load(open(OUT, encoding='utf8'))['codes']} if os.path.exists(OUT) else set()
+    site = {x['c']: x for x in cur['codes'] if not x.get('tm16') and x['c'] not in prev}
     pre_txt = subprocess.run(['git', 'show', 'a201402^:web/data/icd10/codes.json'], cwd=ROOT,
                              capture_output=True, check=True).stdout
     pre = {x['c']: x for x in json.loads(pre_txt)['codes']}
     db = sqlite3.connect(supp)
     tm16 = {}
+    appx = {c for c, in db.execute('select code_dot from tdrg_dx_mdc')}
     for code, desc in db.execute('select code_dot, description from tdrg_pdx_assign order by code_dot'):
         tm16.setdefault(code, desc)
 
@@ -318,7 +366,8 @@ def main(supp):
     for c, f in FIX.items():
         names[c].update(f)
 
-    want = sorted({c for c in tm16 if c not in site} | {c for c in SINGLE if c not in site})
+    want = sorted({c for c in tm16 if c not in site} | {c for c in SINGLE if c not in site}
+                  | {c for c in appx if c not in site} | {c for c in EXTRA if c not in site})
     out, skipped = [], []
     # WHO 4th characters missed by the subdivision-list extraction (named like their siblings)
     gen_from = {'O04': 'O03', 'R87': 'R83'}
@@ -336,6 +385,13 @@ def main(supp):
             x = pre[c]
             rec.update({k: v for k, v in x.items() if k in ('en', 'th', 'notes', 'da', 'who_del', 'rep')})
             rec['tm16'] = 1
+            if c in EN_FIX:
+                rec['en'] = EN_FIX[c]
+            if c in NOTES_DROP:
+                rec.pop('notes', None)
+            if c in NOTE_FIX:
+                for n in rec['notes']:
+                    n['en'], n['th'] = NOTE_FIX[c]
             if c in RENAME:
                 rec['en'], rec['th'] = RENAME[c]
                 rec['thx'] = 1
@@ -349,7 +405,7 @@ def main(supp):
             lab = label_for(c, parent)
             pn = names.get(parent)
             if not lab or not pn:
-                skipped.append((c, tm16[c]))
+                skipped.append((c, tm16.get(c)))
                 continue
             rec['en'] = pn['en'] + ', ' + lower1(lab[0])
             rec['th'] = pn['th'] + ' ' + lab[1]

@@ -50,8 +50,13 @@ def add_tm2016(doc, add=None):
             x['p'] = p
             x['b'] = by[p]['b']
         else:                                  # new 3-character category: block of its neighbour
-            near = max((k for k in by if len(k) == 3 and k < c and k[0] == c[0] and by[k].get('b')), default=None)
-            x['b'] = by[near]['b']
+            blocks = {by[k]['b'] for k in by if len(k) == 3 and by[k].get('b')}
+            inside = sorted(r for r in blocks if r[:3] <= c[:3] <= r[-3:])   # block whose range holds the code
+            if inside:
+                x['b'] = inside[0]
+            else:
+                near = max((k for k in by if len(k) == 3 and k < c and k[0] == c[0] and by[k].get('b')), default=None)
+                x['b'] = by[near]['b']
     allc = sorted(codes + list(new.values()), key=lambda x: x['c'])
     kids = {x['p'] for x in allc if x.get('p')}
     for x in allc:
