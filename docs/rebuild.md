@@ -53,13 +53,15 @@ cp -r web $ICD_SITE; mkdir -p $ICD_WORK && cp -r /home/claude/work/who /home/cla
 
 1. `extract_who.py tab` และ `extract_who.py idx` — ถอดบรรทัดจาก `who/S0052.pdf` และ `who/Index.pdf` เป็น `tab_lines.jsonl`, `idx_lines.jsonl`
 2. `parse_who_tab.py` → `who/who_tab.json`; `parse_who_index.py` → `who/who_index.json`
-3. `build_merged.py` → `data/icd10/codes.json` (ท้ายสคริปต์เรียก `drop_tm_only` และ `add_tm2016` เอง)
+3. `build_merged.py` → `data/icd10/codes.json` (ท้ายสคริปต์เรียก `drop_tm_only` และ `add_tm2016` เอง แล้วเรียก `fix_thai_text` และ `th_names_fix` ซ่อมชื่อไทย)
 4. `build_who_index.py` → `data/icd10/index/*`, `keywords.json`, `tables.json` (อ่าน `codes.json` ที่ได้จากขั้น 3)
 5. `parse_morph.py` → `data/icd10/morph.json` (ต้องมี PDF ICD-10-TM 2009)
 
 ถ้าไฟล์กลางใน `who/` ครบ (จากไฟล์สำรอง) เริ่มที่ขั้น 3 ได้เลย
 
 ชื่อไทยมาจาก TM 2009: `extract_tm.py` → `parse_tm.py` → `build_icd10.py` (ใน `scripts/tm_icd9_nhso/`) ใช้ PDF TM 2009 ผลคือ `src/tm_*.json` และ `who/icd10_tm_backup.json` ในไฟล์สำรองเป็นผลของขั้นนี้แล้ว (ไม่ต้องรันซ้ำ) หมายเหตุ: `build_icd10.py` เขียน `codes.json` แบบ TM ล้วน ซึ่ง `build_merged.py` จะเขียนทับ อย่ารันหลังขั้น 3
+
+ชื่อไทยบางรหัสใน TM 2009 หายส่วนต้น (ชื่อที่ขึ้นบรรทัดใหม่ในหนังสือถูกตัด เช่น A09.9 เหลือ "อักเสบจากสาเหตุที่ไม่ระบุรายละเอียด") หรือไปติดกับรหัสข้างเคียง `scripts/who_icd10/th_names_fix.py` เก็บตาราง `FIX` (รหัส → ชื่อที่ถอดมา, ชื่อเต็มจาก ICD-10-TM 2016 e-book) และแก้ `codes.json` แบบรันซ้ำได้ (เปลี่ยนเฉพาะรหัสที่ชื่อปัจจุบันตรงกับชื่อที่ถอดมา ถ้าไม่ตรงจะแจ้งและไม่แตะ) รันเดี่ยวได้: `python3 scripts/who_icd10/th_names_fix.py web/data/icd10/codes.json` ตรวจซ้ำด้วย `check_data.py` ข้อ m
 
 **ICD-9-CM** (สคริปต์ใน `scripts/tm_icd9_nhso/`)
 

@@ -2,7 +2,7 @@
 """Checks the site data under web/data and guards against committing internal material.
 
 Run from the repository root:
-  python3 scripts/check_data.py               all checks (a-l)
+  python3 scripts/check_data.py               all checks (a-m)
   python3 scripts/check_data.py --guard-only  only the guard (j); scripts/hooks/pre-push runs this
 
 Exit status 1 when any check reports an error. Warnings are printed but never fail the run.
@@ -17,6 +17,9 @@ Python 3.10+, standard library only.
   g  nhso2562.json: every code pattern matches a code
   h  overlay.json: items have id and kind; references to unknown codes (warnings only)
   i  Thai text: no "ซ้ำย", no leaked running header of the NHSO 2562 manual
+  l  Thai spelling: marks without a base letter, doubled tone marks, stray Latin letters
+  m  ICD-10 Thai names: none starts with a connective or suffix word (a wrapped title that lost its first
+     line, e.g. "อักเสบจากสาเหตุ…"), none ends with one, no unbalanced brackets; legitimate fragments are allowlisted
   j  guard: no tracked file named like internal material (SCG 2017 scans, PDFs, OneOCR/WinOCR
      files) and no tracked text file containing the hospital-only watermark
 
@@ -628,6 +631,40 @@ def check_thai_ortho(c, d):
     c.info = f'{strings} Thai strings'
 
 
+# ------------------------------------------------------------------ check m: truncated Thai names
+# ICD-10-TM titles that wrapped onto a second line lost their first line when extracted (see
+# scripts/who_icd10/th_names_fix.py). A name that begins with one of these words, or ends with a connective, is a fragment.
+TH_FRAGMENT_START = re.compile('^(อักเสบ|จาก|และ|กับ|ที่|ของ|ซึ่ง|หรือ|ใน|ไว้|ได้(?!รับ)|แทรกซ้อน|ไม่ระบุ|จำแนก|อื่น$)')
+TH_FRAGMENT_END = re.compile('(และ|ของ|หรือ|กับ|ซึ่ง)$')
+# Names that look like fragments but are right. TM 5th-character names are short on purpose (their English is a
+# fragment too, and the page shows them under the parent's name); the others are complete titles in the TM 2016 book.
+TH_FRAGMENT_OK = {
+    'E86': 'Volume depletion: ของเหลวในร่างกายพร่อง',
+    'Z59.1': 'Inadequate housing: ที่พักอาศัยไม่เหมาะสม',
+    'M77.2': 'Periarthritis of wrist: อักเสบรอบข้อมือ (as printed in TM 2016)',
+    'K03.10': '5th character: Dentrifice',
+    'K05.10': '5th character: Simple marginal',
+    'K05.12': '5th character: Ulcerative',
+    'K06.20': '5th character: Due to traumatic occlusion',
+    'K06.21': '5th character: Due to toothbrushing',
+}
+
+
+def check_thai_names(c, d):
+    codes = d.json.get('icd10/codes.json', {}).get('codes', [])
+    for x in codes:
+        th = (x.get('th') or '').strip()
+        if not th or x['c'] in TH_FRAGMENT_OK:
+            continue
+        if TH_FRAGMENT_START.match(th):
+            c.err(f'{x["c"]}: Thai name starts with a fragment word: {short(th, 40)!r} ({short(x.get("en", ""), 40)})')
+        elif TH_FRAGMENT_END.search(th):
+            c.err(f'{x["c"]}: Thai name ends with a connective, probably cut off: {short(th, 40)!r}')
+        elif th.count('[') != th.count(']') or th.count('(') != th.count(')'):
+            c.err(f'{x["c"]}: Thai name has unbalanced brackets: {short(th, 40)!r}')
+    c.info = f'{len(codes)} ICD-10 names'
+
+
 # ------------------------------------------------------------------ runner
 class Check:
     def __init__(self, key, title):
@@ -686,6 +723,7 @@ DATA_CHECKS = (
     ('i', 'Thai text', check_thai),
     ('k', 'app (PWA)', check_app),
     ('l', 'Thai spelling', check_thai_ortho),
+    ('m', 'Thai names', check_thai_names),
 )
 
 
