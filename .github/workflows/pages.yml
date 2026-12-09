@@ -21,8 +21,24 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check data and guard against internal material
         run: python3 scripts/check_data.py
+  # Search quality must not regress below tests/search/baseline.json before publishing.
+  search-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Search regression test
+        run: node tests/search/run_search_test.js
   deploy:
-    needs: check
+    needs: [check, search-test]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
