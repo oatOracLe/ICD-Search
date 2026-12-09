@@ -3,5 +3,5 @@
   "private": true,
   "description": "Search-quality regression test (tests/search)",
   "scripts": { "test:search": "node tests/search/run_search_test.js" },
-  "devDependencies": { "playwright": "1.56.1" }
+  "devDependencies": { "playwright": "1.63.0" }
 }
