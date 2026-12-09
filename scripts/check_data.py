@@ -2,7 +2,7 @@
 """Checks the site data under web/data and guards against committing internal material.
 
 Run from the repository root:
-  python3 scripts/check_data.py               all checks (a-m)
+  python3 scripts/check_data.py               all checks (a-n)
   python3 scripts/check_data.py --guard-only  only the guard (j); scripts/hooks/pre-push runs this
 
 Exit status 1 when any check reports an error. Warnings are printed but never fail the run.
@@ -17,11 +17,15 @@ Python 3.10+, standard library only.
   g  nhso2562.json: every code pattern matches a code
   h  overlay.json: items have id and kind; references to unknown codes (warnings only)
   i  Thai text: no "ซ้ำย", no leaked running header of the NHSO 2562 manual
+  k  app (PWA): every file sw.js lists and every manifest icon exists
   l  Thai spelling: marks without a base letter, doubled tone marks, stray Latin letters
   m  ICD-10 Thai names: none starts with a connective or suffix word (a wrapped title that lost its first
      line, e.g. "อักเสบจากสาเหตุ…"), none ends with one, no unbalanced brackets, no text repeated right after
      itself, no lost tone mark (a space after ั ึ ื, "ถุงนำ"), no title that ends with the next code's whole name;
      legitimate fragments are allowlisted
+  n  split codes: codes-core.json plus the notes file it names equal codes.json, code by code and field by
+     field (scripts/split_codes.py makes them; the page loads them instead of codes.json). i and l skip
+     these two files: n keeps them equal to codes.json, which i, l and m read.
   j  guard: no tracked file named like internal material (SCG 2017 scans, PDFs, OneOCR/WinOCR
      files) and no tracked text file containing the hospital-only watermark
 
@@ -569,7 +573,7 @@ THAI_BAD = (
 
 def check_thai(c, d):
     strings = 0
-    for rel in sorted(d.json) + d.other:
+    for rel in [r for r in sorted(d.json) if r not in split_files(d)] + d.other:
         if rel in d.json:
             found = []
             for p, o in nodes(d.json[rel]):
@@ -610,6 +614,8 @@ THAI_ANY = re.compile('[\u0e00-\u0e7f]')
 def check_thai_ortho(c, d):
     strings = 0
     for rel in sorted(d.json):
+        if rel in split_files(d):
+            continue
         hits = {}  # problem -> [(path, text)]
         for p, o in nodes(d.json[rel]):
             if isinstance(o, str):
@@ -683,6 +689,90 @@ def check_thai_names(c, d):
     c.info = f'{len(codes)} ICD-10 names'
 
 
+# ------------------------------------------------------------------ check n: codes.json split for the page
+# scripts/split_codes.py writes <system>/codes-core.json (codes.json without notes, plus "notes_file") and the notes
+# file it names; web/assets/app.js loads these two instead of codes.json. A system without codes-core.json is not split.
+SPLIT_CORE = 'codes-core.json'
+SPLIT_PARTS = (('codes', 'c'), ('blocks', 'id'), ('chapters', 'id'))   # lists whose items carry "notes"
+
+
+def split_files(d):
+    """Paths (relative to web/data) of the split files of every system that has them."""
+    out = set()
+    for s in SYSTEMS:
+        core = d.json.get(f'{s}/{SPLIT_CORE}')
+        if core is not None:
+            out.add(f'{s}/{SPLIT_CORE}')
+            if isinstance(core, dict) and isinstance(core.get('notes_file'), str):
+                out.add(f'{s}/{core["notes_file"]}')
+    return out
+
+
+def check_split(c, d):
+    info = []
+    for s in SYSTEMS:
+        core_rel = f'{s}/{SPLIT_CORE}'
+        if core_rel not in d.json and core_rel not in d.bad:
+            continue
+        fix = f' (run python3 scripts/split_codes.py {s})'
+        full, core = d.need(c, f'{s}/codes.json'), d.need(c, core_rel)
+        if not isinstance(full, dict) or not isinstance(core, dict):
+            continue
+        nf_name = core.get('notes_file')
+        if not (isinstance(nf_name, str) and re.fullmatch(r'[\w.-]+\.json', nf_name)):
+            c.err(f'{core_rel}: "notes_file" should name the notes file next to it, not {nf_name!r}' + fix)
+            continue
+        notes = d.need(c, f'{s}/{nf_name}')
+        if not isinstance(notes, dict):
+            continue
+        extra = sorted(set(core) - set(full) - {'notes_file'})
+        missing = sorted(set(full) - set(core))
+        changed = sorted(k for k in full if k in core and k not in dict(SPLIT_PARTS) and core[k] != full[k])
+        for what, keys in (('not in codes.json', extra), ('missing', missing), ('differs from codes.json', changed)):
+            if keys:
+                c.err(f'{core_rel}: top-level {", ".join(map(repr, keys))} {what}' + fix)
+        n_notes = []
+        for part, key in SPLIT_PARTS:
+            fl, cl = full.get(part) or [], core.get(part) or []
+            nmap = notes.get(part)
+            if not isinstance(nmap, dict) or not isinstance(fl, list) or not isinstance(cl, list):
+                c.err(f'{s}: "{part}" unusable in {SPLIT_CORE} or {nf_name}' + fix)
+                continue
+            in_core = [x for x in cl if isinstance(x, dict) and 'notes' in x]
+            if in_core:
+                c.err(f'{core_rel}: {len(in_core)} {part} still carry notes (the page loads them at start-up)' + fix)
+            fk = [x.get(key) if isinstance(x, dict) else None for x in fl]
+            ck = [x.get(key) if isinstance(x, dict) else None for x in cl]
+            if fk != ck:
+                only_f, only_c = [k for k in fk if k not in set(ck)], [k for k in ck if k not in set(fk)]
+                c.err(f'{s}: {part} of {SPLIT_CORE} are not those of codes.json ({len(cl)} vs {len(fl)}'
+                      + (f'; only in codes.json: {", ".join(map(str, only_f[:SHOW]))}' if only_f else '')
+                      + (f'; only in {SPLIT_CORE}: {", ".join(map(str, only_c[:SHOW]))}' if only_c else '')
+                      + ('' if only_f or only_c else '; same items, other order') + ')' + fix)
+            by_key = {k: x for k, x in zip(ck, cl) if k is not None}
+            bad = []   # every item of codes.json: same fields in the core, its notes in the notes file
+            for k, fx in zip(fk, fl):
+                cx = by_key.get(k)
+                if cx is None:
+                    continue
+                if (dict(cx, notes=nmap[k]) if k in nmap else cx) != fx:
+                    bad.append(str(k))
+            if bad:
+                more = f' … +{len(bad) - SHOW}' if len(bad) > SHOW else ''
+                c.err(f'{s}: {len(bad)} {part} in {SPLIT_CORE} + {nf_name} differ from codes.json: '
+                      f'{", ".join(bad[:SHOW])}{more}' + fix)
+            stray = sorted(set(nmap) - {x.get(key) for x in cl if isinstance(x, dict)})
+            if stray:
+                c.err(f'{s}/{nf_name}: notes of {len(stray)} {part} that are not in {SPLIT_CORE}: {", ".join(map(str, stray[:SHOW]))}' + fix)
+            n_notes.append(f'{len(nmap)} {part}')
+        info.append(f'{LABEL[s]} {len(core.get("codes") or [])} codes (notes of {", ".join(n_notes)})')
+    for s in SYSTEMS:
+        for f in sorted(os.listdir(os.path.join(DATA, s))) if os.path.isdir(os.path.join(DATA, s)) else []:
+            if f.startswith('codes-') and f.endswith('.json') and f'{s}/{f}' not in split_files(d):
+                c.warn(f'{s}/{f}: looks like a split file but no {SPLIT_CORE} names it')
+    c.info = ', '.join(info) if info else 'no system is split'
+
+
 # ------------------------------------------------------------------ runner
 class Check:
     def __init__(self, key, title):
@@ -742,6 +832,7 @@ DATA_CHECKS = (
     ('k', 'app (PWA)', check_app),
     ('l', 'Thai spelling', check_thai_ortho),
     ('m', 'Thai names', check_thai_names),
+    ('n', 'split codes', check_split),
 )
 
 

@@ -31,3 +31,6 @@ if NOTE not in src:
     d['source'] = src + ' · ' + NOTE
 json.dump(d, open(path, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 print('thai names', len(used), 'of', len(TH), '| rows still without Thai', len(miss), miss[:10])
+sys.path.insert(0, os.path.join(HERE, '..'))
+from split_codes import split_file
+print(split_file(path))   # codes-core.json + codes-notes.json next to it, the files the page loads

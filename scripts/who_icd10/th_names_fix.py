@@ -1302,4 +1302,9 @@ def main(paths):
 if __name__ == '__main__':
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    sys.exit(main(sys.argv[1:]))
+    rc = main(sys.argv[1:])
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    from split_codes import split_file
+    for p in sys.argv[1:]:
+        print(split_file(p))   # codes-core.json + codes-notes.json next to it, the files the page loads
+    sys.exit(rc)

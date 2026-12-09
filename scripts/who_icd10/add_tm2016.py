@@ -75,3 +75,6 @@ if __name__ == '__main__':
     with open(path, 'w', encoding='utf8') as f:
         json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
     print(f'{path}: {before} -> {len(doc["codes"])} codes ({len(added)} from {os.path.basename(ADD)})')
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    from split_codes import split_file
+    print(split_file(path))   # codes-core.json + codes-notes.json next to it, the files the page loads

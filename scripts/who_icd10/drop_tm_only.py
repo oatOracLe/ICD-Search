@@ -43,3 +43,7 @@ if __name__ == '__main__':
     gone = drop_tm_only(doc)
     json.dump(doc, open(path, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     print(f'{path}: {before} -> {len(doc["codes"])} codes, removed {len(gone)}')
+    import os
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    from split_codes import split_file
+    print(split_file(path))   # codes-core.json + codes-notes.json next to it, the files the page loads

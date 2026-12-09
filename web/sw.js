@@ -4,12 +4,14 @@
  *   background (stale-while-revalidate). A changed data or code file is stored for the next open, and the
  *   page is told so it can offer "มีข้อมูลใหม่ แตะเพื่อโหลดใหม่".
  * - data/overlay.json (back-end edits) goes to the network first, the cache only when offline.
- * - CORE is cached when the worker installs; the rest of the data (index letters, tables, guides) is
- *   fetched in the background after that, so the whole site works offline (~2.8 MB compressed).
+ * - CORE is cached when the worker installs: what the page needs before search works (codes-core.json is
+ *   codes.json without the notes). The rest of the data (notes of codes, index letters, tables, guides) is
+ *   fetched in the background after that, so the whole site works offline (~2.8 MB compressed). The full
+ *   codes.json files are not listed: the page asks for one only when its codes-core.json cannot be had.
  * - Bump VERSION when this file's lists or strategy change. Data updates need no bump.
  * - scripts/check_data.py checks that every file listed here exists.
  */
-var VERSION = 'v1';
+var VERSION = 'v2';
 var CACHE = 'icd-search-' + VERSION;
 
 var CORE = [
@@ -29,8 +31,8 @@ var CORE = [
   'assets/fonts/ibm-plex-mono-latin-600-normal.woff2',
   'assets/icons/icon-192.png',
   'assets/icons/favicon.svg',
-  'data/icd10/codes.json',
-  'data/icd9/codes.json',
+  'data/icd10/codes-core.json',
+  'data/icd9/codes-core.json',
   'data/shared/abbr.json',
   'data/shared/guidelines.json',
   'data/shared/feedback.json'
@@ -44,6 +46,8 @@ var REST = [
   'assets/fonts/ibm-plex-mono-latin-ext-500-normal.woff2',
   'assets/fonts/ibm-plex-mono-latin-ext-600-normal.woff2',
   'data/manifest.json',
+  'data/icd10/codes-notes.json',
+  'data/icd9/codes-notes.json',
   'data/icd10/keywords.json',
   'data/icd10/tables.json',
   'data/icd10/morph.json',

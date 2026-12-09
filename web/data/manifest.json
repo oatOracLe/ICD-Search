@@ -19,9 +19,19 @@
  ],
  "files": {
   "icd10/codes.json": {
-   "what": "รหัส ICD-10 ทั้งหมด พร้อมชื่อไทย/อังกฤษ หมายเหตุ บท กลุ่ม",
+   "what": "รหัส ICD-10 ทั้งหมด พร้อมชื่อไทย/อังกฤษ หมายเหตุ บท กลุ่ม เป็นไฟล์เต็มที่สคริปต์สร้าง หน้าเว็บโหลด codes-core.json กับ codes-notes.json ที่แยกจากไฟล์นี้แทน",
    "source": "WHO ICD-10 2016 Vol.1 (S0052) + ชื่อไทยจาก ICD-10-TM 2009",
    "script": "scripts/who_icd10/build_merged.py"
+  },
+  "icd10/codes-core.json": {
+   "what": "codes.json ที่ตัดหมายเหตุออก หน้าเว็บโหลดไฟล์นี้ตอนเปิด ใช้ค้นหา แสดงรายการผล และดัชนีตามหมวด",
+   "source": "แยกจาก icd10/codes.json",
+   "script": "scripts/split_codes.py"
+  },
+  "icd10/codes-notes.json": {
+   "what": "หมายเหตุของรหัส กลุ่ม และบทจาก codes.json หน้าเว็บโหลดหลังเปิดเสร็จ ใช้ในหน้ารายละเอียดรหัส",
+   "source": "แยกจาก icd10/codes.json",
+   "script": "scripts/split_codes.py"
   },
   "icd10/keywords.json": {
    "what": "คำค้นของแต่ละรหัสจากดัชนี",
@@ -44,9 +54,19 @@
    "script": "scripts/who_icd10/parse_morph.py"
   },
   "icd9/codes.json": {
-   "what": "รหัสหัตถการ ICD-9-CM พร้อมเครื่องหมาย OR / ThaiDRG และชื่อภาษาไทย (แปลสำหรับเว็บนี้ ไม่เป็นทางการ)",
+   "what": "รหัสหัตถการ ICD-9-CM พร้อมเครื่องหมาย OR / ThaiDRG และชื่อภาษาไทย (แปลสำหรับเว็บนี้ ไม่เป็นทางการ) เป็นไฟล์เต็มที่สคริปต์สร้าง หน้าเว็บโหลด codes-core.json กับ codes-notes.json ที่แยกจากไฟล์นี้แทน",
    "source": "ICD-9-CM FY15 (S0034, OCR); ชื่อไทยจาก scripts/tm_icd9_nhso/icd9_th.tsv; ตรวจกับ CMS v32 (CMS32_DESC_LONG_SG.txt)",
    "script": "scripts/tm_icd9_nhso/build_icd9.py + icd9_th.py + icd9_cms_fix.py"
+  },
+  "icd9/codes-core.json": {
+   "what": "codes.json ที่ตัดหมายเหตุออก หน้าเว็บโหลดไฟล์นี้ตอนเปิด ใช้ค้นหา แสดงรายการผล และดัชนีตามหมวด",
+   "source": "แยกจาก icd9/codes.json",
+   "script": "scripts/split_codes.py"
+  },
+  "icd9/codes-notes.json": {
+   "what": "หมายเหตุของรหัส กลุ่ม และบทจาก codes.json หน้าเว็บโหลดหลังเปิดเสร็จ ใช้ในหน้ารายละเอียดรหัส",
+   "source": "แยกจาก icd9/codes.json",
+   "script": "scripts/split_codes.py"
   },
   "icd9/keywords.json": {
    "what": "คำค้นจากดัชนีหัตถการ",

@@ -104,6 +104,8 @@ def main():
     d['codes'] = sorted(by.values(), key=lambda x: x['c'])   # the book's order is code order
     json.dump(d, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('titles fixed %d, codes added %d, removed %d, total %d' % (len(fixed), len(added), len(removed), len(d['codes'])))
+    from split_codes import split_file
+    print(split_file(path))   # codes-core.json + codes-notes.json next to it, the files the page loads
     for r in removed:
         print('  - removed', *r)
     for a in added[:8]:

@@ -11,10 +11,10 @@
   var MAX_ROWS = 500;
 
   var S = { sys: 'icd10', view: 'search', q: 'เบาหวาน', sel: { icd10: 'E11.9', icd9: null }, imode: 'alpha', sec: { icd10: 'I', icd9: 'I' }, letter: {}, idxF: '', openCh: {}, openBl: {}, pane: 'list', ready: false, gq: '', gsec: '' };
-  // where every data file lives (relative to index.html)
+  // where every data file lives (relative to index.html); codes-core.json = codes.json without the notes (see loadCodes)
   var PATH = {
-    icd10: 'data/icd10/codes.json', kw10: 'data/icd10/keywords.json', tables: 'data/icd10/tables.json', morph: 'data/icd10/morph.json', idx10: 'data/icd10/index/',
-    icd9: 'data/icd9/codes.json', kw9: 'data/icd9/keywords.json', idx9: 'data/icd9/index/',
+    icd10: 'data/icd10/codes-core.json', kw10: 'data/icd10/keywords.json', tables: 'data/icd10/tables.json', morph: 'data/icd10/morph.json', idx10: 'data/icd10/index/',
+    icd9: 'data/icd9/codes-core.json', kw9: 'data/icd9/keywords.json', idx9: 'data/icd9/index/',
     abbr: 'data/shared/abbr.json', guide: 'data/shared/guidelines.json', nhso: 'data/shared/nhso2562.json', scg: 'data/shared/scg2026.json',
     overlay: 'data/overlay.json'
   };
@@ -959,13 +959,16 @@
       h += '<section class="sec"><h3>รหัสย่อย (' + kids.length + ')</h3><div class="minis">' + kids.slice(0, 40).map(function (k) { return '<button type="button" class="mini" data-act="sel" data-sys="' + sys + '" data-code="' + esc(k.c) + '"><span class="code">' + esc(k.c) + '</span>' + esc(nm(k)) + '</button>'; }).join('') + (kids.length > 40 ? '<span class="hint">และอีก ' + (kids.length - 40) + ' รหัส</span>' : '') + '</div></section>';
     }
 
-    var notes = [];
-    (x.notes || []).forEach(function (n) { notes.push({ n: n, src: '' }); });
-    anc.slice().reverse().forEach(function (a) { (a.notes || []).forEach(function (n) { notes.push({ n: n, src: 'จากรหัส ' + a.c }); }); });
-    if (blk && blk.notes) blk.notes.forEach(function (n) { notes.push({ n: n, src: 'จากกลุ่ม ' + blk.range }); });
-    if (notes.length) h += '<section class="sec"><h3>หมายเหตุในบัญชีจำแนก</h3>' + renderNotes(notes, sys) + '</section>';
-    if (ch && ch.notes && ch.notes.length) {
-      h += '<details class="more-notes"><summary>หมายเหตุระดับบท ' + esc(ch.id) + ' (' + ch.notes.length + ')</summary>' + renderNotes(ch.notes.map(function (n) { return { n: n, src: '' }; }), sys) + '</details>';
+    var notes = [], nwait = notesWait(sys);
+    if (nwait) h += nwait;   // notes still loading (codes-notes.json): say so rather than show part of them
+    else {
+      (x.notes || []).forEach(function (n) { notes.push({ n: n, src: '' }); });
+      anc.slice().reverse().forEach(function (a) { (a.notes || []).forEach(function (n) { notes.push({ n: n, src: 'จากรหัส ' + a.c }); }); });
+      if (blk && blk.notes) blk.notes.forEach(function (n) { notes.push({ n: n, src: 'จากกลุ่ม ' + blk.range }); });
+      if (notes.length) h += '<section class="sec"><h3>หมายเหตุในบัญชีจำแนก</h3>' + renderNotes(notes, sys) + '</section>';
+      if (ch && ch.notes && ch.notes.length) {
+        h += '<details class="more-notes"><summary>หมายเหตุระดับบท ' + esc(ch.id) + ' (' + ch.notes.length + ')</summary>' + renderNotes(ch.notes.map(function (n) { return { n: n, src: '' }; }), sys) + '</details>';
+      }
     }
 
     var un = notesFor(x, sys);
@@ -1850,6 +1853,8 @@
     db: function (sys) { return DB[sys]; }, base: function () { return BASE; },
     tables: function () { return loadTables(); }, morph: function () { return loadMorph(); },
     abbr: function () { return ABBR; }, notes: function () { return NOTES; },
+    // notes of codes, blocks and chapters come after start-up: resolves true once x.notes of that system are in
+    codeNotes: function (sys) { return loadNotes(sys); },
     esc: esc, toast: toast, select: select, newId: newId, saveItem: saveItem, deleteItem: deleteItem,
     rebuild: scheduleRebuild, persistLocal: persistLocal, patternHit: patternHit, draftKey: DRAFT_KEY,
     goto: function (view) { S.view = view; setHash(view); renderAll(); },
@@ -1862,6 +1867,62 @@
 
   // ---------- boot ----------
   function load(path) { return fetch(path).then(function (r) { if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); }); }
+  // ---------- codes at start-up, their notes later ----------
+  // codes-core.json is codes.json without the notes of codes, blocks and chapters: all that search, the lists and the
+  // tree need. Its "notes_file" (codes-notes.json) holds the notes, which only the code page shows, so they load after
+  // start-up (idle prefetch) or as soon as a code page is on screen. An old offline copy of the site may only have
+  // codes.json: then that is used, notes included.
+  function loadCodes(sys) {
+    return load(PATH[sys]).catch(function (e) {
+      var full = PATH[sys].replace(/codes-core\.json$/, 'codes.json');
+      if (full === PATH[sys]) throw e;
+      NOTESEARLY[sys] = null;   // the full file has the notes already
+      return load(full);
+    });
+  }
+  // per system: the notes file being loaded; time the last try failed; notes a code link asked for early
+  var NOTESP = {}, NOTESERR = {}, NOTESEARLY = {};
+  function notesPending(sys) { var b = BASE[sys]; return !!(b && b.notes_file && !b.notesIn); }
+  // a link to a code page opened from the offline copy (files come from the service worker's cache, nothing to
+  // download): read its notes next to the codes, so the page is complete at start-up instead of after the other data
+  function notesEarly() {
+    var m = /^#c-(icd10|icd9)-/.exec(location.hash || '');
+    if (!m || !(navigator.serviceWorker && navigator.serviceWorker.controller)) return;
+    var url = PATH[m[1]].replace(/codes-core\.json$/, 'codes-notes.json'), p = load(url);
+    p.catch(function () {});
+    NOTESEARLY[m[1]] = { url: url, p: p };
+  }
+  // resolves true once the notes are in, false if the file could not be had (tried again 5 s later at the earliest)
+  function loadNotes(sys) {
+    if (!notesPending(sys)) return Promise.resolve(true);
+    if (NOTESP[sys]) return NOTESP[sys];
+    if (Date.now() - (NOTESERR[sys] || 0) < 5000) return Promise.resolve(false);
+    var url = PATH[sys].replace(/[^\/]*$/, '') + BASE[sys].notes_file, early = NOTESEARLY[sys];
+    NOTESEARLY[sys] = null;
+    NOTESP[sys] = (early && early.url === url ? early.p : load(url)).then(function (nf) {
+      mergeNotes(sys, nf); NOTESERR[sys] = 0; return true;
+    }, function () { NOTESERR[sys] = Date.now(); return false; }).then(function (ok) { NOTESP[sys] = null; if (S.sys === sys) renderDetail(); return ok; });
+    return NOTESP[sys];
+  }
+  // into BASE, so rebuild() keeps them, and into DB if it was built before they came (the overlay's own notes stay last)
+  function mergeNotes(sys, nf) {
+    function put(list, key, map, keepOwn) {
+      (list || []).forEach(function (o) { var n = map && map[o[key]]; if (n) o.notes = keepOwn && o.notes ? n.concat(o.notes) : n; });
+    }
+    var b = BASE[sys], d = DB[sys];
+    put(b.codes, 'c', nf.codes); put(b.blocks, 'id', nf.blocks); put(b.chapters, 'id', nf.chapters);
+    b.notesIn = true;
+    if (d && !d.notesIn) { put(d.codes, 'c', nf.codes, true); put(d.blocks, 'id', nf.blocks); put(d.chapters, 'id', nf.chapters); d.notesIn = true; }
+  }
+  // what a code page shows while its system's notes are not in yet ('' once they are); asks for them if the page is on screen
+  function notesWait(sys) {
+    if (!notesPending(sys)) return '';
+    var phone = window.matchMedia && window.matchMedia('(max-width: 859px)').matches;
+    var shown = S.view !== 'guide' && S.view !== 'admin' && (S.pane === 'detail' || !phone);
+    if (shown) loadNotes(sys);
+    return '<p class="ocr-note">' + (NOTESP[sys] || !NOTESERR[sys] ? 'กำลังโหลดหมายเหตุในบัญชีจำแนก…'
+      : 'โหลดหมายเหตุในบัญชีจำแนกไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ต แล้วเปิดรหัสนี้อีกครั้ง') + '</p>';
+  }
   function footer() {
     var o = OV.effective().length;
     $('footer').innerHTML = '<p>' + esc(DB.icd10.label) + ' ' + esc(DB.icd10.version) + ' · ' + DB.icd10.codes.length.toLocaleString('th-TH') + ' รหัส — ' + esc(DB.icd10.source || '') + '</p>' +
@@ -1936,7 +1997,8 @@
       if (pwaIOS()) setTimeout(pwaOfferInstall, 1500);
     });
   }
-  Promise.all([load(PATH.icd10), load(PATH.icd9), load(PATH.guide).catch(function () { return { items: {} }; }),
+  notesEarly();
+  Promise.all([loadCodes('icd10'), loadCodes('icd9'), load(PATH.guide).catch(function () { return { items: {} }; }),
     load(PATH.abbr).catch(function () { return {}; }), load(PATH.overlay + '?v=' + Date.now()).catch(function () { return { items: [] }; })]).then(function (res) {
     BASE.icd10 = res[0]; BASE.icd9 = res[1]; G = res[2].items || {}; BASE.abbr = res[3]; OV.file = res[4].items || [];
     rebuild();
@@ -1957,6 +2019,15 @@
     NHSO_P = load(PATH.nhso).then(function (n) { NHSO = n; GSRC = null; renderDetail(); if (S.view === 'guide') renderGuide(); }).catch(function () { NHSO = { topics: [], sections: [] }; renderDetail(); });
     connectBackend();
     load(PATH.feedback).then(function (f) { FB = f; if (fbReady()) { fbInit(); footer(); renderList(); renderDetail(); } }).catch(function () {});
+    // notes of codes (codes-notes.json) when the browser is idle and the index keywords are in (search comes first;
+    // at most 5 s of waiting for them); a code page on screen has asked for its notes already (notesWait)
+    var idle = window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 1000 }); } : function (f) { setTimeout(f, 200); };
+    var kwUntil = Date.now() + 5000;
+    var notesNow = function () {
+      if ((!BASE.kw10 || !BASE.kw9) && Date.now() < kwUntil) { idle(notesNow); return; }
+      loadNotes('icd10'); loadNotes('icd9');
+    };
+    idle(notesNow);
   }).catch(function (err) {
     $('list').innerHTML = '<div class="empty"><b>โหลดข้อมูลรหัสไม่สำเร็จ</b><p>ลองรีเฟรชหน้านี้ ถ้ายังไม่ได้ ให้แจ้งผู้ดูแลระบบว่าไฟล์ข้อมูลอาจหายไป (' + esc(err.message) + ')</p></div>';
   });

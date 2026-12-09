@@ -16,6 +16,7 @@ from fix_thai_text import main as fix_thai_text
 from th_names_fix import main as th_names_fix
 from drop_tm_only import drop_tm_only
 from add_tm2016 import add_tm2016
+from split_codes import split_file
 
 T = json.load(open(WHO + '/icd10_tm_backup.json', encoding='utf8'))
 W = json.load(open(WHO + '/who_tab.json', encoding='utf8'))
@@ -290,6 +291,7 @@ codes = {x['c']: x for x in out['codes']}
 json.dump(out, open(SITE + '/data/icd10/codes.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 fix_thai_text([SITE + '/data/icd10/codes.json'])   # Thai repair rules again, now also on text added after fix_all (TM 2016 codes, notes)
 th_names_fix([SITE + '/data/icd10/codes.json'])      # per-code full Thai names where the TM 2009 title lost its first line (th_names_fix.FIX)
+print(split_file(SITE + '/data/icd10/codes.json'))  # last, after every change: codes-core.json + codes-notes.json, the files the page loads
 
 n_who = sum(1 for x in codes.values() if x.get('who'))
 print('codes', len(codes), 'WHO', n_who, 'TM ext', sum(1 for x in codes.values() if x.get('tm') and not x.get('who')),
