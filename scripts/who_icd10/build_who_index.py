@@ -4,14 +4,16 @@
   data/icd10-kw.json                                      {code: "index words"} for search
   data/tables10.json                                      drugs + neoplasm from WHO; abortion 4th-character table kept
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SITE, WHO
 import json, os, re, shutil
 from collections import defaultdict
 
-X = json.load(open('/home/claude/who/who_index.json', encoding='utf8'))
-D = json.load(open('/home/claude/icd-site/data/icd10/codes.json', encoding='utf8'))
-OLD_T = json.load(open('/home/claude/who/tables10_tm_backup.json', encoding='utf8'))
+X = json.load(open(WHO + '/who_index.json', encoding='utf8'))
+D = json.load(open(SITE + '/data/icd10/codes.json', encoding='utf8'))
+OLD_T = json.load(open(WHO + '/tables10_tm_backup.json', encoding='utf8'))
 codes = {c['c'] for c in D['codes']}
-OUT = '/home/claude/icd-site/data/icd10/index'
+OUT = SITE + '/data/icd10/index'
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT)
 
@@ -115,7 +117,7 @@ for c, paths in kw.items():
             if w not in seen and len(w) > 2 and w not in STOP:
                 seen.add(w); words.append(w)
     kwout[c] = ' '.join(words)[:400]
-json.dump(kwout, open('/home/claude/icd-site/data/icd10/keywords.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(kwout, open(SITE + '/data/icd10/keywords.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 
 # ---- tables
 neo = X['neoplasm']['rows']
@@ -188,7 +190,7 @@ for r in transport_rows:
         assert not cc or cc in codes, cc
 pos = next(i for i, e in enumerate(E) if e[4] == 'II' and e[0] == 0 and e[1].startswith('Accident'))
 by_ii = None
-json.dump(tables, open('/home/claude/icd-site/data/icd10/tables.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(tables, open(SITE + '/data/icd10/tables.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 
 # ---- consistency report
 refs = defaultdict(int)

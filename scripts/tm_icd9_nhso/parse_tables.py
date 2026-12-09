@@ -7,13 +7,15 @@
   abortion  'Abortion' complication table in Section I (pp. 972–973), 4th characters for O03–O06 / O08
 
 Row: [level, term, cell1, cell2, ..., tm]   (cell '' when empty)
-Writes /home/claude/icd-site/data/icd10/tables.json and table_regions.json (y-ranges the plain index parser must skip).
+Writes $ICD_SITE/data/icd10/tables.json and table_regions.json (y-ranges the plain index parser must skip).
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SITE, SRC as WORK_SRC, UPLOADS
 import json, re
 import pymupdf
 from extract_tm import fix_thai
 
-SRC = '/mnt/user-data/uploads/-10-TM_2009_AllOK.pdf'
+SRC = UPLOADS + '/-10-TM_2009_AllOK.pdf'
 d = pymupdf.open(SRC)
 CODE = re.compile(r'^[A-Z]\d\d(?:\.[\d-]{1,3})*(?:\.-)*[†*]?$|^\.\d$|^–$|^-$')
 LEADER = re.compile(r'^\.+$')
@@ -208,9 +210,9 @@ out['abortion'] = {
     'rows': ab_rows}
 print('abortion rows', len(ab_rows))
 
-json.dump(out, open('/home/claude/icd-site/data/icd10/tables.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(out, open(SITE + '/data/icd10/tables.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 regions = {}
 for pg, r in list(reg_n.items()) + list(reg_a.items()):
     regions[str(pg)] = r
-json.dump(regions, open('/home/claude/src/table_regions.json', 'w'), indent=0)
+json.dump(regions, open(WORK_SRC + '/table_regions.json', 'w'), indent=0)
 print('regions', regions)

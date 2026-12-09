@@ -1,7 +1,8 @@
 #!/bin/bash
 # OCR every page of the ICD-9-CM book into TSV (word boxes) for parsing
-S=/mnt/user-data/uploads/S0034.pdf
-OUT=/home/claude/src/ocr9
+S=${ICD_UPLOADS:-/mnt/user-data/uploads}/S0034.pdf
+OUT=${ICD_WORK:-/home/claude/work}/src/ocr9
+mkdir -p "$OUT"
 N=$(pdfinfo "$S" | awk '/^Pages/{print $2}')
 doit() {
   p=$1; f=$(printf "%s/p%03d" "$OUT" "$p")

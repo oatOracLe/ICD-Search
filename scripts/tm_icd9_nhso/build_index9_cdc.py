@@ -7,6 +7,8 @@ FY2013-FY2015 added only a few procedure codes; their index lines from the FY201
 
     python3 build_index9_cdc.py [data dir]
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SITE
 import importlib.util
 import json
 import os
@@ -15,7 +17,7 @@ import sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('ICD_DATA', '/home/claude/icd-site/data')
+DATA = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('ICD_DATA', SITE + '/data')
 OUT = os.path.join(DATA, 'icd9', 'index')
 
 FIX = {  # (start of the line, code in Pindex12) -> code

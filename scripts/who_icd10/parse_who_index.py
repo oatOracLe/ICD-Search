@@ -1,14 +1,16 @@
 """Parse the WHO ICD-10 2016 Alphabetical Index (Volume 3) from idx_lines.jsonl.
 
-Writes /home/claude/who/who_index.json:
+Writes $ICD_WORK/who/who_index.json:
   entries: [[level, text, code1, code2, section, 0], ...]  section 'I' diseases, 'II' external causes
   neoplasm: {"rows": [[level, term, c1..c5, 0], ...], "notes": [...]}
   drugs: {"rows": [[level, term, c1..c5, 0], ...]}
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import WHO
 import json, re
 from collections import defaultdict
 
-L = [json.loads(l) for l in open('/home/claude/who/idx_lines.jsonl', encoding='utf8')]
+L = [json.loads(l) for l in open(WHO + '/idx_lines.jsonl', encoding='utf8')]
 by_page = defaultdict(list)
 for l in L:
     by_page[l['p']].append(l)
@@ -208,7 +210,7 @@ for p in DRUG:
         drugs.append([lvl, t] + vals + [0])
 
 json.dump({'entries': entries, 'neoplasm': {'rows': neo_rows, 'notes': neo_notes}, 'drugs': {'rows': drugs}},
-          open('/home/claude/who/who_index.json', 'w', encoding='utf8'), ensure_ascii=False)
+          open(WHO + '/who_index.json', 'w', encoding='utf8'), ensure_ascii=False)
 print('entries', len(entries), 'sec II', sum(1 for e in entries if e[4] == 'II'), 'with code', sum(1 for e in entries if e[2]))
 print('neoplasm rows', len(neo_rows), 'notes', len(neo_notes), 'table pages', sorted(table_cut)[:3], '...', sorted(table_cut)[-3:])
 print('drugs rows', len(drugs))

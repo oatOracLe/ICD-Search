@@ -2,6 +2,8 @@
 
 Run: python3 parse_tm.py  -> writes tm_en.json and tm_th.json
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SRC
 import json, re, sys
 from collections import defaultdict
 
@@ -76,7 +78,7 @@ def is_heading(r, lang):
 
 
 def parse(lang):
-    L = [json.loads(l) for l in open('/home/claude/src/tm_lines.jsonl', encoding='utf8')]
+    L = [json.loads(l) for l in open(SRC + '/tm_lines.jsonl', encoding='utf8')]
     L = [r for r in L if r['col'] == lang and r['y'] < 790 and 'Tabular List of Diseases' not in r['text']]
     L.sort(key=lambda r: (r['pg'], r['y'], r['x']))
 
@@ -239,5 +241,5 @@ if __name__ == '__main__':
         for n in [x for x in res['codes']]:
             for nt in n['notes']:
                 nt.pop('base', None); nt.pop('bx', None)
-        json.dump(res, open(f'/home/claude/src/tm_{lang}.json', 'w', encoding='utf8'), ensure_ascii=False)
+        json.dump(res, open(f'{SRC}/tm_{lang}.json', 'w', encoding='utf8'), ensure_ascii=False)
         print(lang, 'chapters', len(res['chapters']), 'blocks', len(res['blocks']), 'codes', len(res['codes']))

@@ -9,6 +9,8 @@ Output: <name>_lines.jsonl, one visual line per row:
   {"p": page, "y": top, "x": left, "t": text, "b": first span bold,
    "spans": [[x, text, bold, x_end], ...]}
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import WHO
 import json, sys
 import pymupdf
 
@@ -47,7 +49,7 @@ def decode_chars(s):
 
 def run(src, name):
     doc = pymupdf.open(src)
-    with open(f'/home/claude/who/{name}_lines.jsonl', 'w', encoding='utf8') as fo:
+    with open(f'{WHO}/{name}_lines.jsonl', 'w', encoding='utf8') as fo:
         for pn in range(doc.page_count):
             spans = []
             for s in doc[pn].get_texttrace():
@@ -96,6 +98,6 @@ def run(src, name):
 
 if __name__ == '__main__':
     if sys.argv[1] == 'tab':
-        run('/home/claude/who/S0052.pdf', 'tab')
+        run(WHO + '/S0052.pdf', 'tab')
     else:
-        run('/home/claude/who/Index.pdf', 'idx')
+        run(WHO + '/Index.pdf', 'idx')

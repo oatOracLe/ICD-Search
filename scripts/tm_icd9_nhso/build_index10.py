@@ -3,13 +3,15 @@
   data/idx10/<sec>-<L>.json          [[level, text, code1, code2, tm], ...]
   data/icd10-kw.json                 {code: "index terms"} used as extra search keywords
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SITE, SRC
 import json, os, re
 from collections import defaultdict
 
-OUT = '/home/claude/icd-site/data/icd10/index'
+OUT = SITE + '/data/icd10/index'
 os.makedirs(OUT, exist_ok=True)
-E = json.load(open('/home/claude/src/index10.json', encoding='utf8'))
-codes = {c['c'] for c in json.load(open('/home/claude/icd-site/data/icd10/codes.json', encoding='utf8'))['codes']}
+E = json.load(open(SRC + '/index10.json', encoding='utf8'))
+codes = {c['c'] for c in json.load(open(SITE + '/data/icd10/codes.json', encoding='utf8'))['codes']}
 
 # point the plain index at the tables that were cut out of it
 def insert_after(pred, row):
@@ -52,5 +54,5 @@ for c, paths in kw.items():
             if w not in seen and len(w) > 2 and w not in STOP:
                 seen.add(w); words.append(w)
     kwout[c] = ' '.join(words)[:400]
-json.dump(kwout, open('/home/claude/icd-site/data/icd10/keywords.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(kwout, open(SITE + '/data/icd10/keywords.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 print('files', len(by), 'kw codes', len(kwout), 'manifest', {k: sum(v.values()) for k, v in manifest['letters'].items()})

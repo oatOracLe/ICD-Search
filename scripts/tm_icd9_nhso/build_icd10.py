@@ -2,8 +2,10 @@
 
 Steps: fix the book's misprinted codes from context, merge English and Thai columns,
 generate 4th-character codes from subdivision templates (e.g. E10–E14 .0–.9),
-derive parent/leaf, and write /home/claude/icd-site/data/icd10/codes.json.
+derive parent/leaf, and write $ICD_SITE/data/icd10/codes.json.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SITE, SRC
 import json, re
 from collections import defaultdict, OrderedDict
 
@@ -108,8 +110,8 @@ def merge_notes(en_notes, th_notes):
 
 
 def main():
-    E = json.load(open('/home/claude/src/tm_en.json', encoding='utf8'))
-    T = json.load(open('/home/claude/src/tm_th.json', encoding='utf8'))
+    E = json.load(open(SRC + '/tm_en.json', encoding='utf8'))
+    T = json.load(open(SRC + '/tm_th.json', encoding='utf8'))
     en_codes = fix_codes(E['codes'], 'en')
     th_codes = fix_codes(T['codes'], 'th', {c['c'] for c in en_codes})
     th_map = {c['c']: c for c in th_codes}
@@ -223,7 +225,7 @@ def main():
         'chapters': chapters, 'blocks': blocks, 'codes': ordered,
         'place': {'en': [e['title'] for e in place['entries']]} if place else None,
     }
-    json.dump(out, open('/home/claude/icd-site/data/icd10/codes.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(out, open(SITE + '/data/icd10/codes.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     for k, v in report.items():
         print(f'{k}: {len(v)}', v[:25])
     print('codes', len(ordered), 'leaf', sum(x['leaf'] for x in ordered), 'tm', sum(1 for x in ordered if x.get('tm')),

@@ -6,10 +6,12 @@ Thai text is repaired for the sara-am (ำ) extraction quirk, which differs by s
   * spans that contain the 'ำ' glyph use a mapping where า→ำ and real ำ→' ำ'
   * other spans render real ำ as ' า' (consonant [+tone] + space + า)
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SRC as WORK_SRC, UPLOADS
 import json, re, sys
 import pymupdf
 
-SRC = '/mnt/user-data/uploads/-10-TM_2009_AllOK.pdf'
+SRC = UPLOADS + '/-10-TM_2009_AllOK.pdf'
 FIRST, LAST = 83, 931          # chapters I–XXII + morphology (1-based, inclusive)
 SPLIT_X = 285                  # left column = English, right column = Thai
 
@@ -78,7 +80,7 @@ def corpus_repair(texts):
 
 def main():
     d = pymupdf.open(SRC)
-    out = open('/home/claude/src/tm_lines.jsonl', 'w', encoding='utf8')
+    out = open(WORK_SRC + '/tm_lines.jsonl', 'w', encoding='utf8')
     n = 0
     allrecs = []
     for pg in range(FIRST, LAST + 1):

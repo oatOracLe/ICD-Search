@@ -1,12 +1,14 @@
 """Parse WHO ICD-10 2016 Volume 1 (S0052) lines into codes with titles and notes.
 
-Writes /home/claude/who/who_tab.json: {"codes": [{c, dag, en, notes:[{t, en:[...]}]}], "templates": {...}}
+Writes $ICD_WORK/who/who_tab.json: {"codes": [{c, dag, en, notes:[{t, en:[...]}]}], "templates": {...}}
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import WHO
 import json, re
 
 CODE = re.compile(r'^([A-Z]\d\d(?:\.\d{1,2})?)\s*([†*]?)$')
 TPL = re.compile(r'^(\.\d{1,2})$')
-L = [json.loads(l) for l in open('/home/claude/who/tab_lines.jsonl', encoding='utf8')]
+L = [json.loads(l) for l in open(WHO + '/tab_lines.jsonl', encoding='utf8')]
 
 # the tabular list runs from Chapter I (page 19 of the PDF) to the end of Chapter XXII
 start = next(i for i, l in enumerate(L) if l['t'].startswith('CHAPTER I') and l['p'] > 15)
@@ -127,6 +129,6 @@ for c in codes:
     seen.setdefault(c['c'], 0)
     seen[c['c']] += 1
 dups = [k for k, v in seen.items() if v > 1]
-json.dump({'codes': codes, 'templates': templates}, open('/home/claude/who/who_tab.json', 'w', encoding='utf8'), ensure_ascii=False)
+json.dump({'codes': codes, 'templates': templates}, open(WHO + '/who_tab.json', 'w', encoding='utf8'), ensure_ascii=False)
 print('codes', len(codes), 'unique', len(seen), 'dups', dups[:20], 'templates pages', len(templates))
 print('3-char', sum(1 for c in seen if '.' not in c), '4-char', sum(1 for c in seen if len(c) == 5), '5-char', sum(1 for c in seen if len(c) == 6))

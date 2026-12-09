@@ -4,13 +4,15 @@
 S0052 (WHO ICD-10 2016) no longer prints this list; its explanatory text and the behaviour-code
 table are used for the notes.
 
-Writes /home/claude/icd-site/data/icd10/morph.json:
+Writes $ICD_SITE/data/icd10/morph.json:
   {groups: [{id, en}], codes: [{c, g, en, beh, site, siteCode}], behaviour: [...], note_th, note_en}
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SITE, UPLOADS
 import json, re
 import pymupdf
 
-SRC = '/mnt/user-data/uploads/-10-TM_2009_AllOK.pdf'
+SRC = UPLOADS + '/-10-TM_2009_AllOK.pdf'
 d = pymupdf.open(SRC)
 CODE = re.compile(r'^M\d{4}/\d$')
 GRP = re.compile(r'^M\d{3}(?:\s*[-–]\s*M\d{3})?$')
@@ -80,7 +82,7 @@ for c in codes:
     if c['g'] is None:
         c['g'] = c['c'][:4]
 
-D = json.load(open('/home/claude/icd-site/data/icd10/codes.json', encoding='utf8'))
+D = json.load(open(SITE + '/data/icd10/codes.json', encoding='utf8'))
 byc = {x['c']: x for x in D['codes']}
 for c in codes:
     c['en'] = c['en'].replace('Trus histiocytic', 'True histiocytic')
@@ -104,7 +106,7 @@ out = {
     'groups': groups,
     'codes': codes,
 }
-json.dump(out, open('/home/claude/icd-site/data/icd10/morph.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(out, open(SITE + '/data/icd10/morph.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 print('groups', len(groups), 'codes', len(codes), 'with site', sum(1 for c in codes if c.get('site')), 'fixed', fixed)
 from collections import Counter
 print(Counter(c['beh'] for c in codes))

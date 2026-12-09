@@ -10,6 +10,8 @@ procedure list, ref/CMS32_DESC_LONG_SG.txt.
 
     python3 icd9_cms_fix.py [data dir]
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SITE
 import difflib
 import json
 import os
@@ -17,7 +19,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('ICD_DATA', '/home/claude/icd-site/data')
+DATA = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('ICD_DATA', SITE + '/data')
 KEEP_OURS = {'41.05'}   # CMS long title has a typo ("transpant")
 
 # microscopic examination (90.0-91.9): fourth digit = kind of examination

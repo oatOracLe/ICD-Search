@@ -1,8 +1,10 @@
-"""Build /home/claude/icd-site/data/icd9/codes.json from icd9_parsed.json."""
+"""Build $ICD_SITE/data/icd9/codes.json from icd9_parsed.json."""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SITE, SRC
 import json, re, sys
 from collections import defaultdict
 
-P = json.load(open('/home/claude/src/icd9_parsed.json', encoding='utf8'))
+P = json.load(open(SRC + '/icd9_parsed.json', encoding='utf8'))
 CH_EN = {}
 chapters = []
 for c in P['chapters']:
@@ -45,12 +47,12 @@ for c in P['codes']:
 out = {'system': 'icd9', 'label': 'ICD-9-CM', 'kind': 'procedure', 'version': 'FY15 (ThaiDRG)', 'sample': False,
        'source': 'ICD-9-CM Tabular List of Procedures FY15 พร้อมเครื่องหมาย OR / ThaiDRG (เอกสาร S0034, แปลงด้วย OCR)',
        'ocr': True, 'chapters': chapters, 'blocks': blocks, 'codes': codes}
-json.dump(out, open('/home/claude/icd-site/data/icd9/codes.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(out, open(SITE + '/data/icd9/codes.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 print('chapters', len(chapters), 'blocks', len(blocks), 'codes', len(codes), 'leaf', sum(c['leaf'] for c in codes),
       'or', sum(1 for c in codes if c.get('drg') == 'or'), 'drg', sum(1 for c in codes if c.get('drg') == 'drg'))
 
 # Thai names (unofficial, made for this website): see icd9_th.py
 import subprocess
-subprocess.run([sys.executable, __file__.replace('build_icd9.py', 'icd9_th.py'), '/home/claude/icd-site/data'], check=True)
+subprocess.run([sys.executable, __file__.replace('build_icd9.py', 'icd9_th.py'), SITE + '/data'], check=True)
 # check against the official CMS v32 (FY2015) list: fix OCR titles, add missed codes, drop made-up ones (icd9_cms_fix.py)
-subprocess.run([sys.executable, __file__.replace('build_icd9.py', 'icd9_cms_fix.py'), '/home/claude/icd-site/data'], check=True)
+subprocess.run([sys.executable, __file__.replace('build_icd9.py', 'icd9_cms_fix.py'), SITE + '/data'], check=True)

@@ -3,19 +3,21 @@
 Each entry: [level, text, code1, code2, section, tm]
   level 0 = lead term, 1.. = subterm depth (count of leading dashes)
 Pages are three-column; columns are read top-to-bottom, left-to-right.
-Writes /home/claude/src/index10.json
+Writes $ICD_WORK/src/index10.json
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SRC as WORK_SRC, UPLOADS
 import json, re
 import pymupdf
 from extract_tm import fix_thai
 
-SRC = '/mnt/user-data/uploads/-10-TM_2009_AllOK.pdf'
+SRC = UPLOADS + '/-10-TM_2009_AllOK.pdf'
 SECTIONS = [(970, 1267, 'I'), (1269, 1299, 'II')]
 CODE_TAIL = re.compile(r'\s+((?:[A-Z]\d\d(?:\.\d{1,3})?(?:\.-|-)?[†*]?\s*){1,2})$')
 DASHES = re.compile(r'^((?:–\s*)+)')
 
 
-REGIONS = {int(k): v for k, v in json.load(open('/home/claude/src/table_regions.json')).items()}
+REGIONS = {int(k): v for k, v in json.load(open(WORK_SRC + '/table_regions.json')).items()}
 
 
 def page_lines(page):
@@ -93,7 +95,7 @@ def main():
         for i in (2, 3):
             if e[i]:
                 e[i] = e[i].replace('.-', '').rstrip('-')
-    json.dump(entries, open('/home/claude/src/index10.json', 'w', encoding='utf8'), ensure_ascii=False)
+    json.dump(entries, open(WORK_SRC + '/index10.json', 'w', encoding='utf8'), ensure_ascii=False)
     leads = sum(1 for e in entries if e[0] == 0)
     print('entries', len(entries), 'lead terms', leads, 'with code', sum(1 for e in entries if e[2]))
 

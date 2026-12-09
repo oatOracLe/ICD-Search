@@ -1,15 +1,17 @@
 """Extract topics from the NHSO 2562 medical-record audit manual.
 
-Output /home/claude/icd-site/data/shared/nhso2562.json:
+Output $ICD_SITE/data/shared/nhso2562.json:
   {source, topics: [{id, sec, sys, n, title, page, codes: [patterns], text}]}
 A pattern is an exact code ("I21.0"), a category ("A27"), a range ("E10-E14"),
 optionally with a forced 4th character ("E10-E14.2").
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SITE, UPLOADS
 import json, re, subprocess
 import pymupdf
 from nhso_decode import decode
 
-SRC = '/mnt/user-data/uploads/Newspaper_documents_claiming_expenses_for_testing_services_in_2019.pdf'
+SRC = UPLOADS + '/Newspaper_documents_claiming_expenses_for_testing_services_in_2019.pdf'
 toc = subprocess.run(['pdftotext', '-f', '4', '-l', '17', '-layout', SRC, '-'], capture_output=True, text=True).stdout
 toc = toc.replace('ำา', 'ำ').replace('�า', 'ำ').replace('�', '')  # sara am split into an undecodable nikhahit + sara aa (บ�าบัด → บำบัด)
 
@@ -124,7 +126,7 @@ for i, t in enumerate(topics):
 
 json.dump({'source': 'คู่มือแนวทางปฏิบัติในการตรวจสอบเอกสารหลักฐานการเรียกเก็บค่าใช้จ่ายเพื่อบริการสาธารณสุข ปี 2562 (สปสช.)',
            'sections': [s['name'] for s in sections], 'topics': out},
-          open('/home/claude/icd-site/data/shared/nhso2562.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+          open(SITE + '/data/shared/nhso2562.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 print('sections', len(sections), 'topics', len(out), 'with codes', sum(1 for t in out if t['codes']))
 for t in out[:4] + out[-3:]:
     print(t['sec'], t['n'], t['title'][:60], t['codes'][:5], t['page'], len(t['text']))

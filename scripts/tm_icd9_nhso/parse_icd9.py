@@ -3,8 +3,10 @@
 Each code also gets ThaiDRG flags from the box drawn around it in the book:
   grey filled box  -> 'or'   (OR procedure)
   outline box      -> 'drg'  (non-OR procedure but affects ThaiDRG)
-Writes /home/claude/src/icd9_parsed.json and prints a QA report.
+Writes $ICD_WORK/src/icd9_parsed.json and prints a QA report.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SITE, SRC
 import json, re
 from collections import defaultdict, Counter
 import cv2
@@ -60,8 +62,8 @@ def parse(src='ocr9'):
     tmpl = None          # fourth-digit subclassification being read
     templates = []
     for pg in range(FIRST, LAST + 1):
-        img = cv2.imread(f'/home/claude/src/ocr9/p{pg:03d}.png', 0)
-        L = [l for l in lines(f'/home/claude/src/{src}/p{pg:03d}.tsv') if 190 < l['y'] < 2280]
+        img = cv2.imread(f'{SRC}/ocr9/p{pg:03d}.png', 0)
+        L = [l for l in lines(f'{SRC}/{src}/p{pg:03d}.tsv') if 190 < l['y'] < 2280]
         L = [l for l in L if not re.search(r'OR procedure|TABULAR LIST OF PROCEDURES', l['text'])]
         # a code printed alone beside a wrapped title: pull the title lines next to it into the code line
         used = set()
@@ -263,7 +265,7 @@ def digits_of(spec):
 
 import glob as _glob
 INDEX_CODES = set()
-for _f in _glob.glob('/home/claude/icd-site/data/icd9/index/I-*.json'):
+for _f in _glob.glob(SITE + '/data/icd9/index/I-*.json'):
     INDEX_CODES.update(r[2] for r in json.load(open(_f)) if r[2])
 
 
@@ -353,7 +355,7 @@ def main():
     codes = generate_from_templates(codes, tmpl_a)
     # codes recovered by targeted re-OCR of gaps (see recovered9.json)
     try:
-        rec = json.load(open('/home/claude/src/recovered9.json'))
+        rec = json.load(open(SRC + '/recovered9.json'))
     except FileNotFoundError:
         rec = {}
     have = {c['c'] for c in codes}
@@ -386,7 +388,7 @@ def main():
             for k in ('base', 'lx', 'subx'):
                 n.pop(k, None)
         o['notes'] = [n for n in o['notes'] if n['items']]
-    json.dump({'chapters': chapters, 'cats': cats, 'codes': codes}, open('/home/claude/src/icd9_parsed.json', 'w'), ensure_ascii=False)
+    json.dump({'chapters': chapters, 'cats': cats, 'codes': codes}, open(SRC + '/icd9_parsed.json', 'w'), ensure_ascii=False)
     print('chapters', len(chapters), [c['id'] + ' ' + c['range'] for c in chapters])
     print('categories', len(cats), 'codes', len(codes), 'boxes', Counter(c['box'] for c in codes))
     for k, v in report.items():

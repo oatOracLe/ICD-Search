@@ -4,14 +4,16 @@ Levels come from indentation (~35px per level at 300dpi). Codes are validated ag
 the tabular list; single OCR digit errors are repaired when exactly one valid code fits.
 Writes data/idx9/manifest.json, data/idx9/I-<L>.json and data/icd9-kw.json.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from paths import SITE, SRC
 import json, os, re
 from collections import defaultdict, Counter
 from ocrlines import lines
 
 FIRST, LAST = 285, 487
-OUT = '/home/claude/icd-site/data/icd9/index'
+OUT = SITE + '/data/icd9/index'
 os.makedirs(OUT, exist_ok=True)
-codes = {c['c'] for c in json.load(open('/home/claude/icd-site/data/icd9/codes.json', encoding='utf8'))['codes']}
+codes = {c['c'] for c in json.load(open(SITE + '/data/icd9/codes.json', encoding='utf8'))['codes']}
 CODE_TOKEN = re.compile(r'^[\d$SOIl]{2}\.[\d$SOIl]{1,2}[,;.]?$')
 TRANS = str.maketrans({'$': '5', 'S': '5', 'O': '0', 'I': '1', 'l': '1'})
 CONFUSE = {'0': '689', '1': '74', '2': '7', '3': '85', '4': '19', '5': '63', '6': '0858', '7': '12', '8': '360', '9': '40'}
@@ -41,7 +43,7 @@ CONT = re.compile(r'-{2,}\s*Cont\.?|—+\s*Cont|Cont\.$')
 
 
 def col_parts(page):
-    L = [l for l in lines(f'/home/claude/src/ocr9/p{page:03d}.tsv') if 215 < l['y'] < 2290]
+    L = [l for l in lines(f'{SRC}/ocr9/p{page:03d}.tsv') if 215 < l['y'] < 2290]
     words = [w for l in L for w in l['words']]
     if not words:
         return []
@@ -205,7 +207,7 @@ for c, paths in kw.items():
             if w not in seen and len(w) > 2 and w not in STOP:
                 seen.add(w); words.append(w)
     kwout[c] = ' '.join(words)[:400]
-json.dump(kwout, open('/home/claude/icd-site/data/icd9/keywords.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(kwout, open(SITE + '/data/icd9/keywords.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 ref = {e[2] for e in entries if e[2]}
 print('entries', len(entries), 'leads', sum(1 for e in entries if e[0] == 0), 'with code', sum(1 for e in entries if e[2]), dict(report))
 print('tabular leaf codes never referenced by index', len([c for c in codes if c not in ref]))
