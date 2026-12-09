@@ -12,6 +12,7 @@ from paths import SITE, WHO
 import json, re, difflib, copy
 from th_new import TH, EN_FIX
 from thfix import fix_all, fix
+from fix_thai_text import main as fix_thai_text
 from drop_tm_only import drop_tm_only
 from add_tm2016 import add_tm2016
 
@@ -286,6 +287,7 @@ removed_tm = drop_tm_only(out)          # เก็บเฉพาะรหั�
 added_tm16 = add_tm2016(out)            # เพิ่มรหัส ICD-10-TM 2016 ตามรายการรหัสโรคหลักของ Thai DRG (tm2016_add.json)
 codes = {x['c']: x for x in out['codes']}
 json.dump(out, open(SITE + '/data/icd10/codes.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+fix_thai_text([SITE + '/data/icd10/codes.json'])   # Thai repair rules again, now also on text added after fix_all (TM 2016 codes, notes)
 
 n_who = sum(1 for x in codes.values() if x.get('who'))
 print('codes', len(codes), 'WHO', n_who, 'TM ext', sum(1 for x in codes.values() if x.get('tm') and not x.get('who')),

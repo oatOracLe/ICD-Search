@@ -2,7 +2,7 @@
 """Checks the site data under web/data and guards against committing internal material.
 
 Run from the repository root:
-  python3 scripts/check_data.py               all checks (a-j)
+  python3 scripts/check_data.py               all checks (a-l)
   python3 scripts/check_data.py --guard-only  only the guard (j); scripts/hooks/pre-push runs this
 
 Exit status 1 when any check reports an error. Warnings are printed but never fail the run.
@@ -584,6 +584,50 @@ def check_thai(c, d):
     c.info = f'{strings} strings'
 
 
+# ------------------------------------------------------------------ check l: Thai orthography
+_TC = '\u0e01-\u0e2e'      # consonants ก-ฮ
+_ABOVE_BELOW = '\u0e34-\u0e3a'  # ิ ี ึ ื ุ ู ฺ
+THAI_ORTHO = (
+    ('doubled tone mark', re.compile('[\u0e48-\u0e4b]{2}')),
+    ('decomposed sara am (ํ + า)', re.compile('\u0e4d\u0e32')),
+    ('vowel or mark without a consonant before it', re.compile(
+        f'(?<![{_TC}])[\u0e31{_ABOVE_BELOW}\u0e4d\u0e4e]'
+        f'|(?<![{_TC}{_ABOVE_BELOW}])[\u0e47\u0e4c]'                 # ็ ์ also follow a vowel (เป็น, ฟิล์ม)
+        f'|(?<![{_TC}\u0e31{_ABOVE_BELOW}\u0e47])[\u0e48-\u0e4b]'    # tone mark: after a consonant or vowel mark
+        f'|(?<![{_TC}\u0e48-\u0e4b])\u0e33'                          # ำ: after a consonant or tone mark (ต่ำ)
+        f'|(?<![{_TC}\u0e30-\u0e3a\u0e47-\u0e4e])[\u0e30\u0e32]')),  # ะ า: after a consonant or vowel mark
+    ('leading vowel (เ แ โ ใ ไ) not followed by a consonant', re.compile(f'[\u0e40-\u0e44](?![{_TC}])')),
+    ('Latin accented letter next to Thai', re.compile('[\u0e01-\u0e7f][\u00c0-\u024f]|[\u00c0-\u024f][\u0e01-\u0e7f]')),
+)
+THAI_ANY = re.compile('[\u0e00-\u0e7f]')
+
+
+def check_thai_ortho(c, d):
+    strings = 0
+    for rel in sorted(d.json):
+        hits = {}  # problem -> [(path, text)]
+        for p, o in nodes(d.json[rel]):
+            if isinstance(o, str):
+                texts = ((p, o),)
+            elif isinstance(o, dict):
+                texts = tuple((f'{p} (key)', k) for k in o)
+            else:
+                continue
+            for label, text in texts:
+                if not THAI_ANY.search(text):
+                    continue
+                strings += 1
+                for name, rx in THAI_ORTHO:
+                    m = rx.search(text)
+                    if m:
+                        hits.setdefault(name, []).append((label, text[max(0, m.start() - 12):m.end() + 12]))
+        for name, found in hits.items():
+            shown = '; '.join(f'{p}: {short(t, 30)!r}' for p, t in found[:4])
+            more = f' … +{len(found) - 4}' if len(found) > 4 else ''
+            c.err(f'{rel}: {name} in {len(found)} string(s): {shown}{more}')
+    c.info = f'{strings} Thai strings'
+
+
 # ------------------------------------------------------------------ runner
 class Check:
     def __init__(self, key, title):
@@ -641,6 +685,7 @@ DATA_CHECKS = (
     ('h', 'overlay.json', check_overlay),
     ('i', 'Thai text', check_thai),
     ('k', 'app (PWA)', check_app),
+    ('l', 'Thai spelling', check_thai_ortho),
 )
 
 
