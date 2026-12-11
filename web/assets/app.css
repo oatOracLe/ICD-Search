@@ -109,6 +109,8 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
 .clear { position: absolute; right: 7px; top: 7px; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; display: grid; place-items: center; }
 .clear svg { stroke: var(--muted); }
 .hint { font-size: 13px; color: var(--muted); }
+.didyou { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+.didyou .link { font-size: inherit; }
 .hint kbd { font-family: var(--font-code); font-size: 12px; padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--surface); }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .chips > span { font-size: 14px; color: var(--muted); }

@@ -106,6 +106,7 @@
   function addKeywords(sys, map) {
     var d = DB[sys];
     Object.keys(map).forEach(function (c) { var x = d.byCode[c]; if (x) { x.kw2 = map[c]; x.hay += ' ' + map[c]; } });
+    d.kwn = (d.kwn || 0) + 1;
   }
   function ancestors(d, x) { var out = [], p = x; while (p.p && d.byCode[p.p] && out.length < 8) { p = d.byCode[p.p]; out.unshift(p); } return out; }
   function stripMark(c) { return String(c || '').replace(/[†*]/g, ''); }
@@ -284,6 +285,104 @@
     return { toks: P.hlToks, words: P.words, apart: apart, list: list, total: out.length, abbrs: P.abbrs, any: any };
   }
 
+  // ---------- typo correction: a query that finds nothing is tried again with the nearest words in the data ----------
+  // edit distance counting a swap of two neighbours as one (pnuemonia → pneumonia), giving up past k
+  function editDist(a, b, k) {
+    var m = a.length, n = b.length, i, j;
+    if (Math.abs(m - n) > k) return k + 1;
+    var p2 = null, p = [], c;
+    for (j = 0; j <= n; j++) p[j] = j;
+    for (i = 1; i <= m; i++) {
+      c = [i]; var lo = i;
+      for (j = 1; j <= n; j++) {
+        var v = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (p2 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1);
+        c[j] = v; if (v < lo) lo = v;
+      }
+      if (lo > k) return k + 1;
+      p2 = p; p = c;
+    }
+    return p[n];
+  }
+  // English words of 4+ letters with the number of codes they occur in, and the Thai titles as one text;
+  // built when first needed, again after the index keywords arrive
+  function vocab(d) {
+    var stamp = d.codes.length + ':' + (d.kwn || 0);
+    if (d.voc && d.voc.stamp === stamp) return d.voc;
+    var w = Object.create(null);
+    d.codes.forEach(function (x) {
+      var seen = Object.create(null);
+      (x.hay.match(/[a-z]{4,}/g) || []).forEach(function (t) { if (!seen[t]) { seen[t] = 1; w[t] = (w[t] || 0) + 1; } });
+    });
+    d.voc = { stamp: stamp, w: w, list: Object.keys(w), th: d.codes.map(function (x) { return (x.th || '').toLowerCase(); }).join('\n') };
+    return d.voc;
+  }
+  function inData(d, t) { for (var i = 0; i < d.codes.length; i++) if (d.codes[i].hay.indexOf(t) !== -1) return true; return false; }
+  function fixLatin(V, t) {
+    var k = t.length >= 8 ? 2 : 1, c = [];
+    V.list.forEach(function (w) { var e = editDist(t, w, k); if (e <= k) c.push({ w: w, e: e, n: V.w[w] }); });
+    return c.sort(function (a, b) { return a.e - b.e || b.n - a.n; }).slice(0, 3).map(function (o) { return o.w; });
+  }
+  // Thai has no spaces between words: look for the stretch of a Thai title nearest to what was typed
+  var THMARK = /[ัิ-ฺ็-๎]/;
+  function fixThai(V, dict, t) {
+    var m = t.length, k = m >= 10 ? 2 : 1, T = V.th, col = [], nw = [], i, j, best = Object.create(null);
+    if (m < 4) return [];
+    for (i = 0; i <= m; i++) col[i] = i;
+    for (j = 0; j < T.length; j++) {
+      var ch = T[j]; nw[0] = 0;
+      for (i = 1; i <= m; i++) nw[i] = Math.min(col[i - 1] + (t[i - 1] === ch ? 0 : 1), col[i] + 1, nw[i - 1] + 1);
+      var tmp = col; col = nw; nw = tmp;
+      // a stretch may not end inside a character cluster (before a vowel or tone mark)
+      if (col[m] > k || THMARK.test(T[j + 1] || '')) continue;
+      for (var L = Math.max(1, m - k); L <= m + k; L++) {
+        var st = j + 1 - L, sub = st >= 0 ? T.slice(st, j + 1) : '';
+        if (!sub || sub.indexOf('\n') !== -1 || THMARK.test(sub[0]) || sub[0] === ' ' || sub[sub.length - 1] === ' ') continue;
+        var e = editDist(t, sub, k);
+        if (e <= k && (!best[sub] || best[sub].e > e)) best[sub] = { w: sub, e: e, n: 0 };
+      }
+    }
+    Object.keys(dict).forEach(function (key) {
+      if (/[฀-๿]/.test(key)) { var e = editDist(t, key, k); if (e <= k) best[key] = { w: key, e: e, n: 1e6 }; }
+    });
+    var c = Object.keys(best).map(function (w) {
+      var o = best[w];
+      if (!o.n) for (var at = T.indexOf(w); at !== -1; at = T.indexOf(w, at + 1)) o.n++;
+      return o;
+    });
+    // a tie goes to the stretch as long as what was typed (อักเสป → อักเสบ, not the cut อักเส), then to the commoner one
+    c.sort(function (a, b) { return a.e - b.e || Math.abs(a.w.length - m) - Math.abs(b.w.length - m) || b.n - a.n; });
+    // other choices only as near as the best one, and not a longer or shorter cut of a choice already made
+    var out = [];
+    c.forEach(function (o) {
+      if (out.length < 3 && o.e === c[0].e && !out.some(function (w) { return w.indexOf(o.w) !== -1 || o.w.indexOf(w) !== -1; })) out.push(o.w);
+    });
+    return out;
+  }
+  // queries to show instead, best first, each finding something; null when no word looks mistyped
+  var SUGG = {};
+  function suggest(d, sys, q) {
+    var memo = sys + '|' + q + '|' + d.codes.length + ':' + (d.kwn || 0);
+    if (!Object.prototype.hasOwnProperty.call(SUGG, memo)) SUGG[memo] = suggest1(d, sys, q);
+    return SUGG[memo];
+  }
+  function suggest1(d, sys, q) {
+    var toks = tokensOf(q), dict = ABBR[sys] || {}, changed = false;
+    if (!toks.length || toks.length > 6) return null;
+    var V = null, cand = toks.map(function (t) {
+      if (Object.prototype.hasOwnProperty.call(dict, t) || /\d/.test(t) || spellVariants(t).some(function (v) { return inData(d, v); })) return [t];
+      V = V || vocab(d);
+      var c = /[฀-๿]/.test(t) ? fixThai(V, dict, t) : /^[a-z]+$/.test(t) && t.length >= 4 ? fixLatin(V, t) : [];
+      if (!c.length) return [t];
+      changed = true; return c;
+    });
+    if (!changed) return null;
+    var firsts = cand.map(function (c) { return c[0]; }), tries = [firsts.join(' ')];
+    cand.forEach(function (c, i) { c.slice(1).forEach(function (w) { var o = firsts.slice(); o[i] = w; tries.push(o.join(' ')); }); });
+    var ok = tries.filter(function (s, i) { return tries.indexOf(s) === i && search(d, s).total > 0; });
+    return ok.length ? ok.slice(0, 3) : null;
+  }
+
   // ---------- rendering helpers ----------
   function codeTags(x, sys) {
     var t = '';
@@ -346,8 +445,12 @@
   }
   function renderSearchList() {
     var d = DB[S.sys];
-    var r = search(d, S.q);
+    var r = search(d, S.q), fixed = null;
     var h = '';
+    if (!r.empty && !r.total && !search(DB[S.sys === 'icd10' ? 'icd9' : 'icd10'], S.q).total) {
+      fixed = suggest(d, S.sys, S.q);
+      if (fixed) r = search(d, fixed[0]);
+    }
     if (r.empty) {
       var recent = hist.filter(function (e) { return e.sys === S.sys && DB[e.sys].byCode[e.c]; }).slice(0, 10);
       if (recent.length) h += '<div class="list-head"><h2>ดูล่าสุด</h2><span>' + recent.length + ' รหัส</span></div><ul class="results">' + recent.map(function (e) { return resRow(DB[e.sys].byCode[e.c], e.sys, []); }).join('') + '</ul><div style="height: 20px"></div>';
@@ -355,6 +458,8 @@
       return h;
     }
     h += '<div class="list-head"><h2>ผลการค้นหา</h2><span>พบ ' + r.total.toLocaleString('th-TH') + ' รหัส</span></div>';
+    if (fixed) h += '<p class="didyou">ไม่พบ “' + esc(S.q) + '” จึงแสดงผลของ <b>' + esc(fixed[0]) + '</b>' +
+      (fixed.length > 1 ? ' · หรือหมายถึง ' + fixed.slice(1).map(function (f) { return '<button type="button" class="link" data-act="chip" data-q="' + esc(f) + '">' + esc(f) + '</button>'; }).join(', ') : '') + '</p>';
     h += abbrBox(r.abbrs);
     if (r.any) h += '<p class="hint">ไม่มีรหัสเดียวที่ตรงกับทุกคำ จึงแสดงรหัสของแต่ละคำย่อรวมกัน</p>';
     h += morphBox(S.q);

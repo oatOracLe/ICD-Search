@@ -16,7 +16,7 @@ from paths import SITE   # web/ of this repo, or $ICD_SITE
 # keys | English | Thai | alternatives | top codes
 D10 = [
     # ---- endocrine / metabolic
-    ('DM|เบาหวาน|โรคเบาหวาน', 'Diabetes mellitus', 'เบาหวาน', ['diabetes mellitus', '@E10-E14'], ['E11.9', 'E14.9', 'E10.9']),
+    ('DM|DIABETES|เบาหวาน|โรคเบาหวาน', 'Diabetes mellitus', 'เบาหวาน', ['diabetes mellitus', '@E10-E14'], ['E11.9', 'E14.9', 'E10.9']),
     ('T2DM|NIDDM|DM2|DMT2', 'Type 2 diabetes (non-insulin-dependent)', 'เบาหวานชนิดที่ 2', ['@E11'], ['E11.9']),
     ('T1DM|IDDM|DM1|DMT1', 'Type 1 diabetes (insulin-dependent)', 'เบาหวานชนิดที่ 1', ['@E10'], ['E10.9']),
     ('GDM', 'Gestational diabetes', 'เบาหวานขณะตั้งครรภ์', ['@O24.4'], ['O24.4']),

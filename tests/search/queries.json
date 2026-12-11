@@ -102,6 +102,10 @@
  {"cat":"typo","sys":"icd10","q":"diabetis","ok":["E1*"]},
  {"cat":"typo","sys":"icd10","q":"apendicitis","ok":["K35*","K37"]},
  {"cat":"typo","sys":"icd9","q":"colonscopy","ok":["45.23"]},
+ {"cat":"typo","sys":"icd10","q":"hypertention","ok":["I10","I15*"]},
+ {"cat":"typo","sys":"icd10","q":"ความดันโลหิดสูง","ok":["I10"]},
+ {"cat":"typo","sys":"icd10","q":"ไส้ติ่งอักเสป","ok":["K35*","K37"]},
+ {"cat":"typo","sys":"icd9","q":"cholecystectmy","ok":["51.2*"]},
 
  {"cat":"tm16","sys":"icd10","q":"rhabdomyolysis","ok":["M62.7*"]},
  {"cat":"tm16","sys":"icd10","q":"metabolic syndrome","ok":["E88.4"]},
